@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boring Teacher — Mock leaderboard</title>
+<meta name="description" content="Leaderboard for Boring Teacher's IELTS mock tests: Listening and Reading ranking plus separate boards for each skill.">
+<style>
+:root{--red:#E31837;--red2:#b8122b;--ink:#16181d;--ink2:#5b6270;--line:#e6e7eb;--bg:#f5f5f6;--gold:#c99a1b;--silver:#8d949e;--bronze:#b06b37}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+.mark{font:800 18px/.95 Arial,Helvetica,sans-serif;color:var(--red);letter-spacing:-.3px;text-decoration:none}
+.bar a.back{margin-left:auto;color:var(--ink2);text-decoration:none;font-size:15px;padding:10px 4px}
+.hero{background:var(--red);color:#fff}
+.hero .in{max-width:1040px;margin:0 auto;padding:28px 16px 22px}
+.hero h1{font-size:40px;line-height:1.05;margin:0 0 8px}
+.hero p{margin:0;opacity:.92;max-width:60ch}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.controls select{background:#fff;color:var(--ink);border:0;border-radius:6px;padding:10px 12px;min-height:44px;font-size:16px;max-width:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tabs button{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:99px;padding:9px 16px;min-height:44px;font-weight:700;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--red)}
+</style>
+<header><div class="bar"><a class="mark" href="../">Boring<br>Teacher</a><a class="back" href="../">← Mock tests</a></div></header>
+<section class="hero"><div class="in">
+  <h1>Mock leaderboard</h1>
+  <p id="lead">Every student across all groups, ranked by their mock results.</p>
+  <div class="controls">
+    <select id="mock" aria-label="Mock test"><option value="">All mocks · best result</option></select>
+  </div>
+  <div class="tabs" id="tabs" role="tablist">
+    <button data-k="lr" class="on" role="tab">Listening + Reading</button>
+    <button data-k="l" role="tab">Listening</button>
+    <button data-k="r" role="tab">Reading</button>
+    <button data-k="w" role="tab">Writing</button>
+    <button data-k="s" role="tab">Speaking</button>
+  </div>
+</div></section>
+
+<style>
+main{max-width:1040px;margin:0 auto;padding:22px 16px 60px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:0 0 20px}
+.pod{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 12px;text-align:center}
+.pod .medal{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;color:#fff;font-weight:800;font-size:18px}
+.pod b{display:block;font-size:17px;line-height:1.25}
+.pod .grp{color:var(--ink2);font-size:13px}
+.pod .score{font-size:34px;font-weight:800;color:var(--red);line-height:1.1;margin-top:6px}
+.pod .sub{color:var(--ink2);font-size:13px}
+.pod.p1{order:2;padding-top:26px;border-color:var(--gold);box-shadow:0 6px 18px rgba(201,154,27,.18)}
+.pod.p2{order:1}.pod.p3{order:3}
+.p1 .medal{background:var(--gold)}.p2 .medal{background:var(--silver)}.p3 .medal{background:var(--bronze)}
+@media(max-width:560px){.pod .score{font-size:26px}.pod b{font-size:15px}.podium{gap:8px}.pod{padding:12px 6px}}
+.list{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.rk{font-weight:800;font-size:18px;color:var(--ink2);text-align:center}
+.nm b{display:block;font-size:16px}
+.nm span{color:var(--ink2);font-size:13px}
+.sc{text-align:right}
+.sc b{font-size:22px;font-variant-numeric:tabular-nums}
+.sc span{display:block;color:var(--ink2);font-size:12px}
+.bar2{height:6px;background:#f0f0f2;border-radius:3px;margin-top:6px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--red)}
+.empty{padding:40px 16px;text-align:center;color:var(--ink2)}
+.note{color:var(--ink2);font-size:13px;margin:14px 2px 0}
+</style>
+<main>
+  <div class="podium" id="podium"></div>
+  <div class="list" id="list"><div class="empty">Loading results…</div></div>
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec?action=leaderboard';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has = v => v !== '' && v != null && !isNaN(Number(v));
+const b1 = v => Number(v).toFixed(1);
+const BOARDS = {
+  lr: { label: 'Listening + Reading', val: r => has(r.lb) && has(r.rb) ? Math.round(Number(r.lb) + Number(r.rb)) / 2 : null,
+        tie: r => Number(r.l || 0) + Number(r.r || 0), sub: r => `L ${b1(r.lb)} · R ${b1(r.rb)} · ${Number(r.l) + Number(r.r)}/80` },
+  l:  { label: 'Listening', val: r => has(r.lb) ? Number(r.lb) : null, tie: r => Number(r.l || 0), sub: r => `${r.l}/40 correct` },
+  r:  { label: 'Reading', val: r => has(r.rb) ? Number(r.rb) : null, tie: r => Number(r.r || 0), sub: r => `${r.r}/40 correct` },
+  w:  { label: 'Writing', val: r => has(r.wb) ? Number(r.wb) : null, tie: () => 0, sub: () => 'marked by teacher' },
+  s:  { label: 'Speaking', val: r => has(r.sb) ? Number(r.sb) : null, tie: () => 0, sub: () => 'marked by teacher' }
+};
+let ROWS = [], board = 'lr';
+
+function rank(){
+  const B = BOARDS[board], m = $('mock').value;
+  const best = new Map();
+  ROWS.filter(r => !m || r.m === m).forEach(r => {
+    const v = B.val(r); if(v == null) return;
+    const cur = best.get(r.id), t = B.tie(r);
+    if(!cur || v > cur.v || (v === cur.v && t > cur.t)) best.set(r.id, { r, v, t });
+  });
+  const list = [...best.values()].sort((a, b) => b.v - a.v || b.t - a.t || a.r.n.localeCompare(b.r.n));
+  let place = 0, prev = null;
+  list.forEach((x, i) => { const key = x.v + '|' + x.t; if(key !== prev){ place = i + 1; prev = key; } x.place = place; });
+  return list;
+}
+function render(){
+  const B = BOARDS[board], list = rank();
+  $('lead').textContent = `Every student across all groups, ranked by ${B.label}${$('mock').value ? ' in ' + $('mock').value : ', best result from any mock'}.`;
+  if(!list.length){
+    $('podium').innerHTML = '';
+    $('list').innerHTML = `<div class="empty">${board === 'w' || board === 's' ? 'No marked ' + B.label + ' results yet. They appear here once your teacher marks them.' : 'No results yet. Take a mock to get on the board!'}</div>`;
+    return;
+  }
+  const top = list.slice(0, 3);
+  $('podium').innerHTML = top.map((x, i) => `<div class="pod p${i + 1}">
+      <div class="medal">${x.place}</div><b>${esc(x.r.n)}</b><span class="grp">${esc(x.r.g)}</span>
+      <div class="score">${b1(x.v)}</div><div class="sub">${esc(B.sub(x.r))}</div></div>`).join('');
+  $('list').innerHTML = list.map(x => `<div class="row">
+      <div class="rk">${x.place}</div>
+      <div class="nm"><b>${esc(x.r.n)}</b><span>${esc(x.r.g)}${$('mock').value ? '' : ' · ' + esc(x.r.m)}</span>
+        <div class="bar2"><i style="width:${Math.max(4, x.v / 9 * 100)}%"></i></div></div>
+      <div class="sc"><b>${b1(x.v)}</b><span>${esc(B.sub(x.r))}</span></div>
+    </div>`).join('');
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  board = b.dataset.k;
+  [...$('tabs').children].forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+  render();
+});
+$('mock').addEventListener('change', render);
+
+const t = setTimeout(() => { $('list').innerHTML = '<div class="empty">Still loading… check your internet connection.</div>'; }, 10000);
+fetch(API).then(r => r.json()).then(d => {
+  clearTimeout(t);
+  ROWS = (d.rows || []).filter(r => r && r.id);
+  const mocks = [...new Set(ROWS.map(r => r.m).filter(Boolean))].sort();
+  $('mock').innerHTML = '<option value="">All mocks · best result</option>' + mocks.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  if(mocks.length) $('mock').value = mocks[mocks.length - 1];
+  $('note').textContent = 'Updated ' + new Date(d.at || Date.now()).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. Writing and Speaking appear after your teacher marks them. Ties share a place.';
+  render();
+}).catch(() => { clearTimeout(t); $('list').innerHTML = '<div class="empty">The leaderboard could not load. Check your internet connection and reload.</div>'; });
+}
+</script>
+</body>
+</html>
