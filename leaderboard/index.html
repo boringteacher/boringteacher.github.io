@@ -17,10 +17,12 @@ button,select{font:inherit;color:inherit}
 <body>
 
 <style>
-header{background:#fff;border-bottom:1px solid var(--line)}
-.bar{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
-.mark{font:800 18px/.95 Arial,Helvetica,sans-serif;color:var(--red);letter-spacing:-.3px;text-decoration:none}
-.bar a.back{margin-left:auto;color:var(--ink2);text-decoration:none;font-size:15px;padding:10px 4px}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+.mark{font:800 18px/.95 Arial,Helvetica,sans-serif;color:var(--red);letter-spacing:-.3px;text-decoration:none;margin-right:auto}
+.nav{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.nav:hover{background:var(--bg)}
+.nav.lb{background:var(--red);color:#fff}
 .hero{background:var(--red);color:#fff}
 .hero .in{max-width:1040px;margin:0 auto;padding:28px 16px 22px}
 .hero h1{font-size:40px;line-height:1.05;margin:0 0 8px}
@@ -31,7 +33,11 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .tabs button{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:99px;padding:9px 16px;min-height:44px;font-weight:700;cursor:pointer}
 .tabs button.on{background:#fff;color:var(--red)}
 </style>
-<header><div class="bar"><a class="mark" href="../">Boring<br>Teacher</a><a class="back" href="../">← Mock tests</a></div></header>
+<header class="top"><div class="in">
+  <a class="mark" href="/">Boring<br>Teacher</a>
+  <a class="nav" href="/">Mock tests</a>
+  <a class="nav lb" href="/leaderboard/" aria-current="page">Leaderboard</a>
+</div></header>
 <section class="hero"><div class="in">
   <h1>Mock leaderboard</h1>
   <p id="lead">Every student across all groups, ranked by their mock results.</p>
