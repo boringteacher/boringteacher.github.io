@@ -18,6 +18,8 @@ p{color:var(--ink2);margin:0 0 28px;max-width:60ch}
 .test b{display:block;font-size:19px}
 .test span{color:var(--ink2);font-size:14px}
 .test .go{background:var(--red);color:#fff;font-size:16px;font-weight:700;padding:12px 20px;border-radius:6px;white-space:nowrap}
+.test.lb{border-left-color:var(--ink)}
+.test.lb .go{background:var(--ink)}
 .test:hover .go,.test:focus-visible .go{background:#b8122b}
 .test:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
 footer{color:var(--ink2);font-size:13px;margin-top:36px}
@@ -31,6 +33,10 @@ footer{color:var(--ink2);font-size:13px;margin-top:36px}
   <a class="test" href="mock-06-11/">
     <div><b>Full Mock Test 06.11.2026</b><span>Listening · Reading · Writing · 2 hours 45 minutes</span></div>
     <span class="go">Start</span>
+  </a>
+  <a class="test lb" href="leaderboard/">
+    <div><b>Mock leaderboard</b><span>See who is on top in Listening, Reading, Writing and Speaking</span></div>
+    <span class="go">View</span>
   </a>
   <footer>Questions about your login? Ask your teacher on Telegram: @boring_teacher</footer>
 </main>
