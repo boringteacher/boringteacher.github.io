@@ -21448,9 +21448,14 @@ function doLogin(e){
   if(SHEET_URL){
     if(!pass){ $('lgErr').textContent = 'Please enter your PIN.'; $('lgPass').focus(); return false; }
     $('lgErr').textContent = 'Checking…';
-    fetch(SHEET_URL + '?action=login&name=' + encodeURIComponent(name) + '&pin=' + encodeURIComponent(pass))
-      .then(r => r.json())
-      .then(r => { if(!r.ok){ $('lgErr').textContent = r.msg || 'The name or PIN is incorrect.'; $('lgPass').select(); return; }
+    const clean = name.replace(/[‘’ʻʼ`'´]/g, '').replace(/\s+/g, ' ').trim();
+    const w = clean.split(' ').filter(x => !/^(ogli|qizi|oglu|kizi)$/i.test(x));
+    const tries = [...new Set([name, clean, w.join(' '), w.slice().reverse().join(' '), w.slice(0,2).join(' '), w.slice(0,2).reverse().join(' ')].filter(Boolean))];
+    Promise.all(tries.map(n => fetch(SHEET_URL + '?action=login&name=' + encodeURIComponent(n) + '&pin=' + encodeURIComponent(pass))
+        .then(r => r.json()).catch(() => null)))
+      .then(rs => { if(rs.every(x => x === null)) throw new Error('net');
+                   const r = rs.find(x => x && x.ok) || rs.find(x => x) || {};
+                   if(!r.ok){ $('lgErr').textContent = r.msg || 'The name or PIN is incorrect.'; $('lgPass').select(); return; }
                    enterAs(r.name || name, r.group || ''); })
       .catch(() => { $('lgErr').textContent = 'No connection to the server. Check the internet and try again.'; });
     return false;
@@ -21816,6 +21821,7 @@ function renderReport(){
       <div class="sbox nm"><div class="lbl">Writing</div><div class="num">Not marked</div><div class="sub">Task 1: ${w1} words &middot; Task 2: ${w2} words</div></div>
     </div>
     <div class="dlrow">
+      <button onclick="downloadCertificate()" style="background:#E31837;color:#fff;border-color:#E31837">&#127942; Certificate (PDF)</button>
       <button onclick="downloadPDF()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M7 1h2v7.2l2.6-2.6L13 7l-5 5-5-5 1.4-1.4L7 8.2zM2 13h12v2H2z"/></svg>Download PDF</button>
       <button onclick="downloadTXT()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M7 1h2v7.2l2.6-2.6L13 7l-5 5-5-5 1.4-1.4L7 8.2zM2 13h12v2H2z"/></svg>Download .txt</button>
       <button onclick="openAnalyse()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M7 1a6 6 0 1 0 3.5 10.9l3.3 3.3 1.4-1.4-3.3-3.3A6 6 0 0 0 7 1zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>Analyse mistakes</button>
@@ -21836,6 +21842,147 @@ function renderReport(){
     <div class="wresp">${esc(S.w.t2) || '<span class="blank">No answer written.</span>'}</div>
     <p class="foot">More mock tests: <a href="${TG_URL}" target="_blank" rel="noopener">${TG_SHORT}</a></p>`;
 }
+/* ---------------- Boring Teacher certificate (mock report form) ---------------- */
+const BT_STICKERS = [
+  { name:'Cool Cat', svg:'<circle cx="60" cy="64" r="38" fill="#f5a623"/><path d="M28 44 34 14 52 32Z M92 44 86 14 68 32Z" fill="#f5a623"/><path d="M33 36 36 22 46 32Z M87 36 84 22 74 32Z" fill="#ffd7a0"/><rect x="30" y="52" width="26" height="15" rx="6" fill="#111"/><rect x="64" y="52" width="26" height="15" rx="6" fill="#111"/><rect x="54" y="56" width="12" height="4" fill="#111"/><rect x="34" y="55" width="8" height="4" rx="2" fill="#fff" opacity=".6"/><rect x="68" y="55" width="8" height="4" rx="2" fill="#fff" opacity=".6"/><path d="M56 75h8l-4 5Z" fill="#d0021b"/><path d="M48 84q12 9 24 0" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 72h16M22 80h16M82 72h16M82 80h16" stroke="#8a5a12" stroke-width="2"/>' },
+  { name:'Wise Owl', svg:'<ellipse cx="60" cy="66" rx="36" ry="40" fill="#8b5e3c"/><ellipse cx="60" cy="76" rx="22" ry="26" fill="#d9b48f"/><path d="M28 36 36 18 48 34Z M92 36 84 18 72 34Z" fill="#8b5e3c"/><circle cx="45" cy="50" r="14" fill="#fff"/><circle cx="75" cy="50" r="14" fill="#fff"/><circle cx="46" cy="51" r="7" fill="#111"/><circle cx="74" cy="51" r="7" fill="#111"/><circle cx="48" cy="48" r="2.5" fill="#fff"/><circle cx="76" cy="48" r="2.5" fill="#fff"/><path d="M55 62h10l-5 9Z" fill="#f5a623"/><path d="M30 38h60l-8-10H38Z" fill="#222"/><rect x="40" y="18" width="40" height="10" fill="#222"/><path d="M80 24 92 40" stroke="#e31837" stroke-width="3"/><circle cx="92" cy="42" r="4" fill="#e31837"/>' },
+  { name:'Rocket', svg:'<path d="M60 10c22 18 26 46 18 72H42c-8-26-4-54 18-72Z" fill="#eceff4"/><path d="M60 10c10 8 16 18 19 30H41c3-12 9-22 19-30Z" fill="#e31837"/><circle cx="60" cy="54" r="11" fill="#4a90e2" stroke="#2c3e50" stroke-width="4"/><path d="M42 82 26 96l4-26Z M78 82l16 14-4-26Z" fill="#e31837"/><path d="M48 84h24l-4 10H52Z" fill="#7f8c8d"/><path d="M52 96q8 22 16 0Z" fill="#f5a623"/><path d="M56 96q4 12 8 0Z" fill="#ffe066"/>' },
+  { name:'Clever Fox', svg:'<path d="M60 100 22 58 24 18 46 40h28l22-22 2 40Z" fill="#f26b21"/><path d="M60 100 36 66l24 6 24-6Z" fill="#fff"/><path d="M28 26 30 44 40 40Z M92 26 90 44 80 40Z" fill="#3b2314"/><ellipse cx="45" cy="56" rx="5" ry="7" fill="#111"/><ellipse cx="75" cy="56" rx="5" ry="7" fill="#111"/><circle cx="46" cy="53" r="2" fill="#fff"/><circle cx="76" cy="53" r="2" fill="#fff"/><ellipse cx="60" cy="88" rx="6" ry="4" fill="#111"/>' },
+  { name:'Panda', svg:'<circle cx="32" cy="30" r="14" fill="#111"/><circle cx="88" cy="30" r="14" fill="#111"/><circle cx="60" cy="62" r="40" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="44" cy="56" rx="11" ry="14" fill="#111" transform="rotate(-20 44 56)"/><ellipse cx="76" cy="56" rx="11" ry="14" fill="#111" transform="rotate(20 76 56)"/><circle cx="46" cy="55" r="4" fill="#fff"/><circle cx="74" cy="55" r="4" fill="#fff"/><ellipse cx="60" cy="74" rx="7" ry="5" fill="#111"/><path d="M52 84q8 6 16 0" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="78" r="5" fill="#ff9aa8"/><circle cx="84" cy="78" r="5" fill="#ff9aa8"/>' },
+  { name:'Robo', svg:'<rect x="56" y="8" width="8" height="14" fill="#7f8c8d"/><circle cx="60" cy="8" r="6" fill="#e31837"/><rect x="22" y="22" width="76" height="66" rx="14" fill="#95a5a6"/><rect x="30" y="32" width="60" height="34" rx="8" fill="#2c3e50"/><circle cx="46" cy="49" r="7" fill="#2ecc71"/><circle cx="74" cy="49" r="7" fill="#2ecc71"/><rect x="40" y="72" width="40" height="8" rx="4" fill="#2c3e50"/><path d="M44 76h4M52 76h4M60 76h4M68 76h4" stroke="#95a5a6" stroke-width="2"/><rect x="12" y="44" width="10" height="20" rx="4" fill="#7f8c8d"/><rect x="98" y="44" width="10" height="20" rx="4" fill="#7f8c8d"/><rect x="38" y="90" width="44" height="20" rx="6" fill="#7f8c8d"/>' },
+  { name:'Penguin', svg:'<ellipse cx="60" cy="64" rx="36" ry="44" fill="#1f2d3d"/><ellipse cx="60" cy="72" rx="24" ry="34" fill="#fff"/><circle cx="50" cy="44" r="6" fill="#fff"/><circle cx="70" cy="44" r="6" fill="#fff"/><circle cx="51" cy="45" r="3" fill="#111"/><circle cx="69" cy="45" r="3" fill="#111"/><path d="M52 54h16l-8 8Z" fill="#f5a623"/><path d="M26 40q-4-18 14-22l40 0q18 4 14 22Z" fill="#e31837"/><circle cx="60" cy="12" r="6" fill="#fff"/><path d="M26 40h68" stroke="#fff" stroke-width="5"/><path d="M44 106h12M64 106h12" stroke="#f5a623" stroke-width="6" stroke-linecap="round"/>' },
+  { name:'Lion', svg:'<circle cx="60" cy="60" r="46" fill="#c0611c"/><circle cx="60" cy="62" r="32" fill="#f5b041"/><circle cx="34" cy="36" r="8" fill="#f5b041"/><circle cx="86" cy="36" r="8" fill="#f5b041"/><circle cx="48" cy="56" r="4.5" fill="#111"/><circle cx="72" cy="56" r="4.5" fill="#111"/><path d="M54 68h12l-6 7Z" fill="#5d3a1a"/><path d="M60 75v6M50 84q10 6 20 0" stroke="#5d3a1a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 24l6 8 6-10 6 8 6-10 6 10 6-8 6 10 6-8" fill="none" stroke="#ffe066" stroke-width="4" stroke-linejoin="round"/>' }
+];
+function btHash(s){ let h = 7; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function btTitle(b){
+  b = Number(b) || 0;
+  return b >= 8 ? 'Legend' : b >= 7 ? 'High Flyer' : b >= 6 ? 'Rising Star' : b >= 5 ? 'Climber' : 'Warming Up';
+}
+function certHTML(){
+  const L = S.res.listening || {correct:0, band:'0.0', rows:[]}, R = S.res.reading || {correct:0, band:'0.0', rows:[]};
+  const ov = overallLR() || '0.0';
+  const st = BT_STICKERS[btHash(S.name + (S.attempt || '')) % BT_STICKERS.length];
+  const title = btTitle(ov);
+  const repNo = 'BT-' + (STORE_KEY.match(/\d+$/) || ['000000'])[0] + '-' + String(btHash(S.attempt || S.name) % 100000).padStart(5, '0');
+  const lvl = (typeof bandLabel === 'function') ? '' : '';
+  const date = new Date(S.finishedAt || Date.now()).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}).toUpperCase();
+  const parts = (rows, key, n, label) => Array.from({length:n}, (_, i) => {
+    const rs = rows.filter(r => Number(r[key]) === i + 1), c = rs.filter(r => r.got).length, t = rs.length || 1;
+    return `<div class="bar"><span class="bl">${label} ${i + 1}</span><span class="bt"><i style="width:${Math.round(100 * c / t)}%"></i></span><span class="bn">${c}/${rs.length}</span></div>`;
+  }).join('');
+  const wrong = (rows) => rows.filter(r => !r.got);
+  const table = (rows) => !rows.length ? '<p class="perfect">&#127942; No mistakes &mdash; perfect paper!</p>' :
+    '<table><thead><tr><th>Q</th><th>Your answer</th><th>Correct answer</th></tr></thead><tbody>' +
+    rows.map(r => `<tr><td class="q">${esc(r.q)}</td><td class="ua">${String(r.ua).trim() ? esc(r.ua) : '<i>no answer</i>'}</td><td class="ca">${esc(r.ca)}</td></tr>`).join('') + '</tbody></table>';
+  const lw = wrong(L.rows || []), rw = wrong(R.rows || []);
+  const secs = [];
+  for(let i = 1; i <= 4; i++){ const rs = (L.rows||[]).filter(r => Number(r.part) === i); if(rs.length) secs.push(['Listening Part ' + i, rs.filter(r => r.got).length / rs.length]); }
+  for(let i = 1; i <= 3; i++){ const rs = (R.rows||[]).filter(r => Number(r.part) === i); if(rs.length) secs.push(['Reading Passage ' + i, rs.filter(r => r.got).length / rs.length]); }
+  const best = secs.slice().sort((a, b) => b[1] - a[1])[0] || ['&mdash;', 0], worst = secs.slice().sort((a, b) => a[1] - b[1])[0] || ['&mdash;', 0];
+  const next = Math.min(9, Math.floor(Number(ov) * 2) / 2 + 0.5).toFixed(1);
+  const meaning = (b => { b = Number(b);
+    return b >= 8 ? 'You understand complex English with very few slips. Keep sharpening accuracy under time pressure.'
+      : b >= 7 ? 'You handle detailed, academic English well. Most lost marks are small details, spelling or tricky distractors.'
+      : b >= 6 ? 'You follow the main ideas confidently. Precision with paraphrase and detail questions will move you up.'
+      : b >= 5 ? 'You get the general meaning but miss details. Build vocabulary and practise one question type at a time.'
+      : 'You are building the base. Short daily listening and reading practice will make a quick difference.'; })(ov);
+  const desc = b => { b = Number(b); return b >= 8.5 ? 'Expert user' : b >= 7.5 ? 'Very good user' : b >= 6.5 ? 'Good user' : b >= 5.5 ? 'Competent user' : b >= 4.5 ? 'Modest user' : b > 0 ? 'Limited user' : '&mdash;'; };
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(S.name)} - Boring Teacher Mock Report</title><style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#1d1d1f;background:#888}
+.page{width:210mm;height:297mm;margin:0 auto 8mm;background:#fff;position:relative;overflow:hidden;padding:14mm 14mm 12mm}
+@media print{body{background:#fff}.page{margin:0;page-break-after:always}}
+.guil{position:absolute;inset:0;background:repeating-radial-gradient(circle at 105% -5%,transparent 0 9px,rgba(227,24,55,.045) 9px 10px),repeating-radial-gradient(circle at -5% 105%,transparent 0 9px,rgba(30,60,120,.04) 9px 10px);pointer-events:none}
+.frame{position:absolute;inset:7mm;border:1.2mm solid #E31837;border-radius:3mm;pointer-events:none}
+.frame:after{content:"";position:absolute;inset:1.6mm;border:.3mm solid #E31837;border-radius:2mm}
+.wm{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-28deg);font:900 120px/1 Arial;color:rgba(227,24,55,.05);letter-spacing:8px;white-space:nowrap;pointer-events:none}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;border-bottom:.5mm solid #1d1d1f;padding-bottom:4mm}
+.brand{font:900 30px/.9 Arial;color:#E31837;letter-spacing:-1px}
+.brand small{display:block;font:700 10px/1.6 Arial;color:#1d1d1f;letter-spacing:3px;margin-top:2mm}
+.ttl{text-align:right}.ttl b{display:block;font:800 20px/1.1 Arial;letter-spacing:1px}.ttl span{font-size:11px;color:#555;letter-spacing:2px}
+.mock{display:inline-block;margin-top:2mm;background:#1d1d1f;color:#fff;font:800 10px Arial;letter-spacing:3px;padding:1.2mm 3mm;border-radius:1mm}
+.grid{position:relative;display:grid;grid-template-columns:1fr 46mm;gap:6mm;margin-top:7mm}
+.fld{display:grid;grid-template-columns:34mm 1fr;border-bottom:.3mm solid #c8c8c8;padding:2.4mm 0;font-size:12px}
+.fld .k{color:#666;text-transform:uppercase;letter-spacing:1px;font-size:9.5px;padding-top:1px}.fld .v{font-weight:700;font-size:14px}
+.photo{border:.5mm solid #1d1d1f;border-radius:2mm;height:62mm;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff6f7,#eef4fb)}
+.photo svg{width:36mm;height:36mm;filter:drop-shadow(0 1.2mm 1mm rgba(0,0,0,.25))}
+.photo .nick{font:800 12px Arial;margin-top:2mm;color:#E31837;text-align:center}.photo .nick small{display:block;color:#555;font-weight:400;font-size:9px;letter-spacing:1px}
+h3{position:relative;font:800 11px Arial;letter-spacing:3px;text-transform:uppercase;margin:9mm 0 3mm;color:#E31837}
+.scores{position:relative;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;gap:3mm}
+.sc{border:.4mm solid #1d1d1f;border-radius:2mm;text-align:center;padding:5mm 1mm 4mm;background:#fff}
+.sc .k{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#555}.sc .n{font:900 30px/1.15 Arial;margin-top:1mm}.sc .s{font-size:9.5px;color:#666}
+.sc.na .n{color:#bbb}.sc.ov{background:#E31837;border-color:#E31837;color:#fff}.sc.ov .k,.sc.ov .s{color:#ffe1e6}.sc.ov .n{font-size:40px}
+.bars{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3mm 10mm}
+.bar{display:grid;grid-template-columns:20mm 1fr 12mm;align-items:center;gap:2mm;font-size:11.5px;margin-bottom:3.2mm}
+.bt{height:4mm;background:#eee;border-radius:2mm;overflow:hidden}.bt i{display:block;height:100%;background:#1d1d1f;border-radius:2mm}
+.bn{text-align:right;font-weight:700}
+.colh{font:800 10px Arial;letter-spacing:2px;color:#555;margin-bottom:1mm}
+.foot{position:absolute;left:14mm;right:14mm;bottom:14mm;display:flex;align-items:flex-end;justify-content:space-between}
+.sig{font-size:10px;color:#555;width:60mm;border-top:.3mm solid #1d1d1f;padding-top:1.5mm}.sig b{display:block;color:#1d1d1f;font-size:12px}
+.seal{width:28mm;height:28mm}
+.disc{position:absolute;left:14mm;right:14mm;bottom:9.5mm;font-size:8.5px;color:#777;text-align:center}
+.p2h{position:relative;display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5mm solid #1d1d1f;padding-bottom:3mm}
+.p2h b{font:900 20px Arial;color:#E31837}.p2h span{font-size:11px;color:#555}
+.cols{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-top:5mm}
+table{width:100%;border-collapse:collapse;font-size:10.5px}
+th{background:#1d1d1f;color:#fff;font-size:9px;letter-spacing:1px;text-transform:uppercase;text-align:left;padding:1.6mm 2mm}
+td{border-bottom:.25mm solid #ddd;padding:1.3mm 2mm;vertical-align:top}
+td.q{font-weight:800;width:9mm}td.ua{color:#c0392b;text-decoration:line-through;text-decoration-color:rgba(192,57,43,.5)}td.ua i{text-decoration:none;color:#999;display:inline-block}td.ca{color:#1e7e34;font-weight:700}
+.perfect{font-size:13px;font-weight:700;color:#1e7e34;padding:4mm;border:.4mm dashed #1e7e34;border-radius:2mm;text-align:center}
+.hl{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm}.hl div{border:.3mm solid #d0d0d0;border-radius:2mm;padding:3mm 4mm;font-size:11px;line-height:1.45}.hl b{display:block;font-size:9px;letter-spacing:2px;color:#E31837;margin-bottom:1mm}
+.tip{position:relative;margin-top:6mm;font-size:10.5px;background:#fff6f7;border-left:1.2mm solid #E31837;padding:3mm 4mm;border-radius:1mm}
+</style></head><body>
+<div class="page"><div class="guil"></div><div class="wm">BORING TEACHER</div><div class="frame"></div>
+ <div class="top"><div class="brand">Boring<br>Teacher<small>MOCK TEST CENTRE</small></div>
+  <div class="ttl"><b>MOCK TEST REPORT</b><span>ACADEMIC &middot; COMPUTER-DELIVERED</span><br><span class="mock">PRACTICE RESULT</span></div></div>
+ <div class="grid"><div>
+  <div class="fld"><span class="k">Candidate</span><span class="v">${esc(S.name)}</span></div>
+  <div class="fld"><span class="k">Group</span><span class="v">${esc(S.group || '&mdash;')}</span></div>
+  <div class="fld"><span class="k">Test</span><span class="v">${esc(MOCK_TITLE)}</span></div>
+  <div class="fld"><span class="k">Test date</span><span class="v">${date}</span></div>
+  <div class="fld"><span class="k">Report no.</span><span class="v">${repNo}</span></div>
+  <div class="fld"><span class="k">Level</span><span class="v">${desc(ov)}</span></div>
+ </div><div class="photo"><svg viewBox="0 0 120 120">${st.svg}</svg><div class="nick">${title}<small>${st.name.toUpperCase()} MODE</small></div></div></div>
+ <h3>Test results</h3>
+ <div class="scores">
+  <div class="sc"><div class="k">Listening</div><div class="n">${L.band}</div><div class="s">${L.correct}/40</div></div>
+  <div class="sc"><div class="k">Reading</div><div class="n">${R.band}</div><div class="s">${R.correct}/40</div></div>
+  <div class="sc na"><div class="k">Writing</div><div class="n">&ndash;</div><div class="s">teacher marks</div></div>
+  <div class="sc na"><div class="k">Speaking</div><div class="n">&ndash;</div><div class="s">not taken</div></div>
+  <div class="sc ov"><div class="k">Overall L+R</div><div class="n">${ov}</div><div class="s">band score</div></div>
+ </div>
+ <h3>Score breakdown</h3>
+ <div class="bars"><div><div class="colh">LISTENING</div>${parts(L.rows || [], 'part', 4, 'Part')}</div>
+  <div><div class="colh">READING</div>${parts(R.rows || [], 'part', 3, 'Passage')}</div></div>
+ <h3>What your score means</h3>
+ <div class="hl"><div><b>STRONGEST</b>${best[0]} &middot; ${Math.round(best[1]*100)}% correct</div><div><b>FOCUS ON</b>${worst[0]} &middot; ${Math.round(worst[1]*100)}% correct</div><div><b>NEXT TARGET</b>Overall band ${next}</div></div>
+ <div class="tip" style="margin-top:4mm">${meaning}</div>
+ <div class="foot"><div class="sig"><b>Faxriddinov Farxodjon</b>Teacher &middot; Boring Teacher</div>
+  <svg class="seal" viewBox="0 0 100 100"><defs><path id="sc" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><circle cx="50" cy="50" r="47" fill="none" stroke="#E31837" stroke-width="2.5"/><circle cx="50" cy="50" r="30" fill="#E31837"/><text font-family="Arial" font-weight="800" font-size="9" letter-spacing="2.4" fill="#E31837"><textPath href="#sc">BORING TEACHER &#9733; MOCK TEST &#9733; </textPath></text><text x="50" y="58" text-anchor="middle" font-family="Arial" font-weight="900" font-size="24" fill="#fff">BT</text></svg></div>
+ <div class="disc">Practice report from a Boring Teacher mock test. Not an official IELTS result. &middot; t.me/boring_teacher</div>
+</div>
+<div class="page"><div class="guil"></div><div class="frame"></div>
+ <div class="p2h"><b>Your mistakes &amp; the correct answers</b><span>${esc(S.name)} &middot; ${repNo}</span></div>
+ <div class="cols">
+  <div><h3 style="margin-top:0">Listening &middot; ${lw.length} to fix</h3>${table(lw)}</div>
+  <div><h3 style="margin-top:0">Reading &middot; ${rw.length} to fix</h3>${table(rw)}</div>
+ </div>
+ <div class="tip"><b>Next step:</b> open <i>Analyse mistakes</i> on the results page to see where each answer is in the recording and in the passage.</div>
+ <div class="disc">Practice report from a Boring Teacher mock test. Not an official IELTS result. &middot; t.me/boring_teacher</div>
+</div>
+</body></html>`;
+}
+function downloadCertificate(){
+  let fr = document.getElementById('certFrame');
+  if(fr) fr.remove();
+  fr = document.createElement('iframe'); fr.id = 'certFrame';
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(fr);
+  const d = fr.contentDocument; d.open(); d.write(certHTML()); d.close();
+  setTimeout(() => { try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ const w = window.open(); if(w){ w.document.write(certHTML()); w.document.close(); } } }, 400);
+}
+
 /* ---------------- review: reopen a finished paper ---------------- */
 function answerMap(rows){
   const m = {};
