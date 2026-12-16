@@ -75,6 +75,10 @@ main{max-width:1040px;margin:0 auto;padding:22px 16px 60px;display:grid;grid-tem
 </style>
   <section class="card tests" aria-labelledby="mt">
     <h2 id="mt">Choose a test</h2>
+    <a class="test" href="/mock-16-10/">
+      <div><b>Full Mock Test 16.10.2026</b><span>Listening · Reading · Writing · 2 hours 45 minutes</span></div>
+      <span class="go">Start</span>
+    </a>
     <a class="test" href="/mock-15-12/">
       <div><b>Full Mock Test 15.12.2026</b><span>Listening · Reading · Writing · 2 hours 45 minutes</span></div>
       <span class="go">Start</span>
@@ -83,6 +87,7 @@ main{max-width:1040px;margin:0 auto;padding:22px 16px 60px;display:grid;grid-tem
   </section>
 </main>
 
+<script src="/mocks.js"></script>
 <script>
 {
 const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec?action=leaderboard';
@@ -91,7 +96,7 @@ const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp
 const has = v => v !== '' && v != null && !isNaN(Number(v));
 fetch(API).then(r => r.json()).then(d => {
   const rows = (d.rows || []).filter(r => r && r.id && has(r.lb) && has(r.rb));
-  const mocks = [...new Set(rows.map(r => r.m))].sort();
+  const mocks = (window.btMockOrder || (x => x.sort()))([...new Set(rows.map(r => r.m))]);
   const latest = mocks[mocks.length - 1];
   const best = new Map();
   rows.filter(r => r.m === latest).forEach(r => {
