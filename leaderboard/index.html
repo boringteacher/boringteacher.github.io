@@ -86,6 +86,7 @@ main{max-width:1040px;margin:0 auto;padding:22px 16px 60px}
   <p class="note" id="note"></p>
 </main>
 
+<script src="/mocks.js"></script>
 <script>
 {
 const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec?action=leaderboard';
@@ -147,7 +148,7 @@ const t = setTimeout(() => { $('list').innerHTML = '<div class="empty">Still loa
 fetch(API).then(r => r.json()).then(d => {
   clearTimeout(t);
   ROWS = (d.rows || []).filter(r => r && r.id);
-  const mocks = [...new Set(ROWS.map(r => r.m).filter(Boolean))].sort();
+  const mocks = (window.btMockOrder || (x => x.sort()))([...new Set(ROWS.map(r => r.m).filter(Boolean))]);
   $('mock').innerHTML = '<option value="">All mocks · best result</option>' + mocks.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
   if(mocks.length) $('mock').value = mocks[mocks.length - 1];
   $('note').textContent = 'Updated ' + new Date(d.at || Date.now()).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. Writing and Speaking appear after your teacher marks them. Ties share a place.';
