@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boring Teacher — My page</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--red:#E31837;--red2:#b8122b;--ink:#16181d;--ink2:#5b6270;--line:#e6e7eb;--bg:#f5f5f6;--ok:#1e7e34;--okbg:#e8f5ec;--gold:#c99a1b;--silver:#8d949e;--bronze:#b06b37}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+button,input,textarea,select{font:inherit}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+.mark{font:800 18px/.95 Arial,Helvetica,sans-serif;color:var(--red);letter-spacing:-.3px;text-decoration:none;margin-right:auto}
+.nav{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center;background:none;border:0;cursor:pointer}
+.nav:hover{background:var(--bg)}.nav.on{color:var(--red)}
+.hero{background:var(--red);color:#fff}
+.hero .in{max-width:1040px;margin:0 auto;padding:24px 16px 20px}
+.hero h1{font-size:34px;line-height:1.1;margin:0 0 4px}
+.hero p{margin:0;opacity:.94}
+.prog{margin-top:14px;display:flex;align-items:center;gap:12px;font-weight:700}
+.bar{flex:1;max-width:420px;height:10px;background:rgba(255,255,255,.3);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 70px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.card h2{font-size:20px;margin:0 0 4px}.sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.task:first-of-type{border-top:0}
+.ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:var(--bg)}
+.task b{display:block}.task span{color:var(--ink2);font-size:14px}
+.ico.tmw{width:74px;min-width:74px;height:auto;padding:6px 4px;font-size:13px;font-weight:800;line-height:1.3;text-align:center;white-space:normal}
+.ico.tmw .tm{color:var(--ink);font-size:13px}
+.task.now{background:#fff4f6;border-radius:8px;box-shadow:inset 4px 0 0 var(--red);padding-left:8px}
+.task span.nowtag{background:var(--red);color:#fff;font-weight:800;font-size:11px;padding:1px 7px;border-radius:999px;vertical-align:2px}
+.task.brk{cursor:default;opacity:.65}
+.st{font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap;background:#fff4e5;color:#9a5b00}
+.st.done{background:var(--okbg);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer;min-height:44px;text-decoration:none}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:var(--red2)}
+.btn.dark{background:var(--ink);color:#fff}.btn.light{background:var(--bg);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.login{max-width:420px;margin:30px auto}
+.login label{display:block;font-weight:700;margin:12px 0 4px}
+.login input{width:100%;padding:12px;border:1px solid #c9ccd3;border-radius:8px}
+.err{color:var(--red);font-weight:700;min-height:1.5em;margin-top:8px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.day{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;text-align:left}
+.day.locked{opacity:.5;cursor:default}.day.today{border:2px solid var(--red)}
+.day b{display:block}.day small{color:var(--ink2)}
+.dots{display:flex;gap:4px;margin-top:6px}.dots i{width:12px;height:12px;border-radius:50%;background:#e1e3e8}.dots i.y{background:var(--ok)}
+.back{background:none;border:0;color:var(--red);font-weight:700;cursor:pointer;padding:8px 0;min-height:44px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0 16px}
+.word{border:1px solid var(--line);border-radius:10px;padding:12px}
+.word b{font-size:18px}.word em{color:var(--ink2);font-size:13px;margin-left:6px}
+.word .uz{color:var(--red);font-weight:700;margin:2px 0}.word .ex{font-size:14px;color:var(--ink2)}
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.q p{margin:0 0 10px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.opt{border:1px solid #c9ccd3;background:#fff;border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;min-height:44px}
+.opt.sel{border-color:var(--ink);background:#eef0f3;font-weight:700}
+.opt:disabled{color:var(--ink);opacity:1;cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg);font-weight:700}.opt.wrong{border-color:var(--red);background:#fde8eb}
+.prompt{background:var(--bg);border-left:4px solid var(--red);padding:12px 14px;border-radius:4px;margin:8px 0 12px}
+textarea{width:100%;min-height:320px;padding:12px;border:1px solid #c9ccd3;border-radius:8px;line-height:1.6}
+table.dt{border-collapse:collapse;margin:8px 0 14px;font-size:14px}table.dt th,table.dt td{border:1px solid #c9ccd3;padding:6px 12px;text-align:left}
+table.dt th{background:var(--bg)}
+.mark-box{background:var(--okbg);border:1px solid #b9dfc4;border-radius:10px;padding:12px 14px;margin:12px 0}
+.mark-box b{font-size:22px;color:var(--ok)}
+.res{width:100%;border-collapse:collapse;font-size:14px}.res th,.res td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.res th{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.lb .row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}
+.lb .row.me{background:#fff4f6;border-radius:8px}
+.medal{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:#eef0f3;color:var(--ink2)}
+.m1{background:var(--gold);color:#fff}.m2{background:var(--silver);color:#fff}.m3{background:var(--bronze);color:#fff}
+.lb .sc{font-size:20px;font-weight:800;color:var(--red)}
+.muted{color:var(--ink2)}.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;z-index:20}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="/">Boring<br>Teacher</a>
+  <a class="nav" href="/">Mock tests</a>
+  <a class="nav on" href="/me/">My page</a>
+  <a class="nav" href="/leaderboard/">Leaderboard</a>
+  <button class="nav hidden" id="outBtn" onclick="logout()">Log out</button>
+</div></header>
+
+<section class="hero"><div class="in">
+  <h1 id="hTitle">My page</h1>
+  <p id="hSub">Your holiday plan, tasks and results.</p>
+  <div class="prog hidden" id="hProg"><div class="bar"><i id="hBar" style="width:0"></i></div><span id="hPct"></span></div>
+</div></section>
+
+<main>
+  <div class="card login" id="loginBox">
+    <h2>Log in</h2>
+    <p class="sub">Use your full name and the PIN your teacher gave you (the same as for mock tests).</p>
+    <form onsubmit="return doLogin(event)">
+      <label for="lName">Full name</label><input id="lName" autocomplete="name" required>
+      <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <div class="err" id="lErr" role="alert"></div>
+      <button class="btn red" style="width:100%;margin-top:6px" id="lBtn">Log in</button>
+    </form>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-v="today" onclick="go('today')">Today</button>
+      <button class="tab" data-v="plan" onclick="go('plan')">25-day plan</button>
+      <button class="tab" data-v="results" onclick="go('results')">My results</button>
+      <button class="tab" data-v="board" onclick="go('board')">Group leaderboard</button>
+    </div>
+    <div id="view"></div>
+  </div>
+</main>
+
+<script src="/mocks.js"></script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON = { vocab:'&#128218;', test:'&#128221;', writing:'&#9997;&#65039;', outside:'&#127911;', listening:'&#127911;', reading:'&#128214;', speaking:'&#127908;', break:'&#9749;' };
+const KIND = { vocab:'Vocabulary', test:'Test', writing:'Writing', outside:'Outside task', listening:'Listening', reading:'Reading', speaking:'English content / speaking', break:'Break' };
+const TESTK = { test:1, listening:1, reading:1 };
+const real = t => t.kind !== 'break';
+const tKey = t => (String(t.time || '').match(/\d{1,2}:\d{2}/) || ['99:99'])[0].padStart(5, '0');
+const byTime = a => a.slice().sort((x, y) => tKey(x) < tKey(y) ? -1 : tKey(x) > tKey(y) ? 1 : 0);
+function nowHM(){ const d = new Date(Date.now() + 5 * 3600000); return String(d.getUTCHours()).padStart(2,'0') + ':' + String(d.getUTCMinutes()).padStart(2,'0'); }
+function isNow(t){ const m = String(t.time || '').match(/(\d{1,2}:\d{2})\s*[-\u2013\u2014]\s*(\d{1,2}:\d{2})/); if(!m) return false; const a = m[1].padStart(5,'0'), b = m[2].padStart(5,'0'), n = nowHM(); return n >= a && n < b; }
+let CRED = null, ME = null, VIEW = 'today', OPEN = null;
+function store(k, v){ try{ v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
+function ask(msg, yes){
+  return new Promise(res => {
+    const w = document.createElement('div');
+    w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px';
+    w.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#16181d;border-radius:12px;padding:20px;max-width:420px;width:100%">'
+      + '<p style="margin:0 0 16px;font-weight:700"></p><div style="display:flex;gap:8px;justify-content:flex-end">'
+      + '<button class="btn light" data-a="0">Cancel</button><button class="btn red" data-a="1"></button></div></div>';
+    w.querySelector('p').textContent = msg; w.querySelector('[data-a="1"]').textContent = yes || 'Yes';
+    w.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if(a !== undefined || e.target === w){ w.remove(); res(a === '1'); } });
+    document.body.appendChild(w); w.querySelector('[data-a="1"]').focus();
+  });
+}
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+async function api(params){
+  const r = await fetch(API + '?' + new URLSearchParams(params));
+  return r.json();
+}
+async function post(body){
+  const r = await fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+/* ---------- login ---------- */
+async function doLogin(e){
+  if(e) e.preventDefault();
+  const name = $('lName').value.trim(), pin = $('lPin').value.trim();
+  if(!name || !pin) return false;
+  $('lErr').textContent = 'Checking…'; $('lBtn').disabled = true;
+  try{
+    const d = await api({ action:'me', name, pin });
+    if(!d.ok){ $('lErr').textContent = d.msg || 'The name or PIN is incorrect.'; return false; }
+    $('lErr').textContent = ''; CRED = { name: d.name, pin }; store('bt_me', CRED); show(d);
+  }catch(err){ $('lErr').textContent = 'No connection. Check the internet and try again.'; }
+  finally{ $('lBtn').disabled = false; }
+  return false;
+}
+function logout(){ store('bt_me'); CRED = null; ME = null; location.reload(); }
+async function refresh(){
+  const d = await api({ action:'me', name: CRED.name, pin: CRED.pin });
+  if(!d.ok){ logout(); return; }
+  show(d);
+}
+function show(d){
+  ME = d;
+  $('loginBox').classList.add('hidden'); $('app').classList.remove('hidden'); $('outBtn').classList.remove('hidden');
+  $('hTitle').textContent = 'Hi, ' + d.name.split(' ')[0] + '!';
+  const t = Math.max(1, Math.min(25, d.today));
+  $('hSub').textContent = d.today < 1 ? 'The holiday plan starts on ' + fmtDate(d.start) + '.' :
+    d.today > 25 ? 'The 25-day holiday plan has finished. Well done!' : d.group + ' · Day ' + t + ' of 25 · ' + fmtDate(d.days[t-1].date);
+  const all = d.days.flatMap(x => x.tasks.filter(real)), done = all.filter(x => x.done).length;
+  $('hProg').classList.toggle('hidden', !all.length);
+  $('hBar').style.width = (all.length ? Math.round(100 * done / all.length) : 0) + '%';
+  $('hPct').textContent = done + ' of ' + all.length + ' tasks done';
+  render();
+}
+function fmtDate(s){ const d = new Date(s + 'T12:00:00'); return d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }); }
+function go(v){ VIEW = v; OPEN = null; render(); window.scrollTo(0, 0); }
+
+/* ---------- views ---------- */
+function render(){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
+  if(OPEN) return renderTask(OPEN);
+  ({ today: vToday, plan: vPlan, results: vResults, board: vBoard })[VIEW]();
+}
+function scoreTxt(t){
+  if(t.data && t.data.test) return t.score || '';
+  const r = t.result; if(!r) return '';
+  if(t.data && t.data.need === 'listening') return r.l !== '' ? r.l + '/40' : '';
+  if(t.data && t.data.need === 'reading') return r.r !== '' ? r.r + (t.data.of ? '/' + t.data.of : '/40') : '';
+  return r.lr ? 'L+R ' + r.lr : '';
+}
+function taskRow(t, day, today){
+  const tm = t.time ? `<span class="tm">${esc(t.time)}</span>` : '';
+  if(t.kind === 'break') return `<div class="task brk">${tm ? `<div class="ico tmw">${tm}</div>` : '<div class="ico">' + ICON.break + '</div>'}<div><b>${esc(t.title || 'Break')}</b><span>${esc(t.details || '')}</span></div><span></span></div>`;
+  const now = today && isNow(t), sc = scoreTxt(t);
+  return `<div class="task ${now ? 'now' : ''}" role="button" tabindex="0" onclick="openTask('${t.id}')" onkeydown="if(event.key==='Enter')openTask('${t.id}')">
+    <div class="ico ${tm ? 'tmw' : ''}" aria-hidden="true">${tm || ICON[t.kind] || '&#9679;'}</div>
+    <div><b>${now ? '<span class="nowtag">Now</span> ' : ''}${esc(t.title)}</b><span>${KIND[t.kind] || ''}${day ? ' · Day ' + day : ''}${t.score ? ' · best ' + esc(t.score) : ''}${sc ? ' · ' + esc(sc) : ''}${t.band ? ' · band ' + esc(t.band) : ''}</span></div>
+    <span class="st ${t.done ? 'done' : ''}">${t.done ? '&#10003; Done' : 'To do'}</span></div>`;
+}
+function vToday(){
+  const d = ME, t = d.today;
+  if(t < 1){ $('view').innerHTML = `<div class="card"><h2>Starting soon</h2><p class="sub">Your first tasks open on ${fmtDate(d.start)}.</p></div>`; return; }
+  const day = d.days[Math.min(25, t) - 1];
+  const missed = d.days.filter(x => x.open && x.day < t).flatMap(x => byTime(x.tasks).filter(real).map(k => ({ ...k, day: x.day }))).filter(k => !k.done);
+  let h = '';
+  const dt = day.tasks.filter(real);
+  if(t <= 25) h += `<div class="card"><h2>Today · Day ${t}</h2><p class="sub">${fmtDate(day.date)} · ${dt.filter(x => x.done).length} of ${dt.length} done</p>
+    ${day.tasks.length ? byTime(day.tasks).map(k => taskRow(k, 0, true)).join('') : '<p class="muted">No tasks today. Rest!</p>'}</div>`;
+  if(missed.length) h += `<div class="card"><h2>Catch up</h2><p class="sub">Tasks from earlier days you have not finished yet.</p>${missed.map(k => taskRow(k, k.day)).join('')}</div>`;
+  $('view').innerHTML = h;
+}
+function vPlan(){
+  $('view').innerHTML = `<div class="days">${ME.days.map(x => {
+    const lock = !x.open, cls = 'day' + (lock ? ' locked' : '') + (x.day === ME.today ? ' today' : '');
+    return `<button class="${cls}" ${lock ? 'disabled' : ''} onclick="openDay(${x.day})"><b>Day ${x.day}</b><small>${fmtDate(x.date)}</small>
+      <div class="dots">${lock ? '<span class="muted" style="font-size:12px">&#128274; Opens later</span>' : x.tasks.filter(real).map(k => `<i class="${k.done ? 'y' : ''}"></i>`).join('')}</div></button>`;
+  }).join('')}</div>`;
+}
+function openDay(n){
+  const x = ME.days[n - 1];
+  $('view').innerHTML = `<button class="back" onclick="go('plan')">&larr; All days</button>
+    <div class="card"><h2>Day ${n}</h2><p class="sub">${fmtDate(x.date)}</p>${byTime(x.tasks).map(k => taskRow(k)).join('') || '<p class="muted">No tasks.</p>'}</div>`;
+}
+function findTask(id){ for(const x of ME.days) for(const k of x.tasks) if(k.id === id) return { t: k, day: x }; return null; }
+function openTask(id){ OPEN = id; render(); window.scrollTo(0, 0); }
+function backBtn(){ return `<button class="back" onclick="OPEN=null;render()">&larr; Back</button>`; }
+function renderTask(id){
+  const f = findTask(id); if(!f){ OPEN = null; return render(); }
+  const { t, day } = f;
+  const head = `${backBtn()}<div class="card"><p class="sub" style="margin:0">Day ${day.day} · ${KIND[t.kind] || ''}</p><h2>${esc(t.title)}</h2>`;
+  if(t.kind === 'vocab') return renderVocab(t, head);
+  if(t.kind === 'writing') return renderWriting(t, head);
+  if(t.data && t.data.test){
+    const href = '/practice/?t=' + encodeURIComponent(t.data.test) + '&task=' + encodeURIComponent(t.id);
+    let info = {}; try{ info = JSON.parse(t.answer || '{}'); }catch(e){}
+    $('view').innerHTML = head + `${t.time ? `<p class="sub" style="margin:0 0 6px">&#128339; ${esc(t.time)}</p>` : ''}<p>${esc(t.details)}</p>
+      ${t.score ? `<div class="mark-box"><p><b>Your score: ${esc(t.score)}</b>${info.b !== undefined && info.b !== '' ? ' · band ' + esc(info.b) : ''}${info.w && info.w.length ? `<br><span class="muted">Wrong: ${esc(info.w.join(', '))}</span>` : ''}</p>
+        <p style="margin:6px 0 0">Now analyse: open the test, go to the answers and check every wrong one.</p></div>` : ''}
+      <p><a class="btn red" href="${href}">${t.score ? 'Open the test and the answers' : 'Start the test'}</a></p>
+      <p class="sub">This task is ticked when you submit the test.</p>
+      <p><span class="st ${t.done ? 'done' : ''}">${t.done ? '&#10003; Done' : 'Not done yet'}</span></p></div>`;
+    return;
+  }
+  if(TESTK[t.kind]){
+    const r = t.result, need = (t.data && t.data.need) || '';
+    let res = '';
+    if(r){
+      const parts = [];
+      if(need !== 'reading' && r.l !== '') parts.push(`<p><b>Listening: ${esc(r.l)}/40</b>${r.lb !== '' ? ' · band ' + esc(r.lb) : ''}${r.lw ? `<br><span class="muted">Wrong: ${esc(r.lw)}</span>` : ''}</p>`);
+      if(need !== 'listening' && r.r !== '') parts.push(`<p><b>Reading: ${esc(r.r)}${t.data && t.data.of ? '/' + esc(t.data.of) : '/40'}</b>${r.rb !== '' && !(t.data && t.data.of) ? ' · band ' + esc(r.rb) : ''}${r.rw ? `<br><span class="muted">Wrong: ${esc(r.rw)}</span>` : ''}</p>`);
+      res = parts.length ? `<div class="mark-box">${parts.join('')}<p style="margin:6px 0 0">Now analyse: open the test again and review each wrong answer with the explanations.</p></div>` : '';
+    }
+    $('view').innerHTML = head + `${t.time ? `<p class="sub" style="margin:0 0 6px">&#128339; ${esc(t.time)}</p>` : ''}<p>${esc(t.details)}</p>
+      ${res}<p><a class="btn red" href="${esc(t.link)}">${r ? 'Open the test again' : 'Open the test'}</a></p>
+      <p class="sub">This task is ticked automatically when your result arrives.</p>
+      <p><span class="st ${t.done ? 'done' : ''}">${t.done ? '&#10003; Done' : 'Not done yet'}</span></p></div>`;
+    return;
+  }
+  if(t.kind === 'speaking'){
+    $('view').innerHTML = head + `${t.time ? `<p class="sub" style="margin:0 0 6px">&#128339; ${esc(t.time)}</p>` : ''}<p style="white-space:pre-line">${esc(t.details)}</p>
+      ${t.link ? `<p><a class="btn light" href="${esc(t.link)}" target="_blank" rel="noopener">Open the link &#8599;</a></p>` : ''}
+      <div class="prompt">Record yourself on your phone and send the recording to your teacher on Telegram: <a href="https://t.me/boring_teacher" target="_blank" rel="noopener">t.me/boring_teacher</a></div>
+      <p>${t.done ? '<span class="st done">&#10003; Done</span>' : `<button class="btn red" onclick="markDone('${t.id}')">I sent my recording</button>`}</p></div>`;
+    return;
+  }
+  $('view').innerHTML = head + `<p>${esc(t.details)}</p>
+    ${t.link ? `<p><a class="btn light" href="${esc(t.link)}" target="_blank" rel="noopener">Open the link &#8599;</a></p>` : ''}
+    <p>${t.done ? '<span class="st done">&#10003; Done</span>' : `<button class="btn red" onclick="markDone('${t.id}')">I did it</button>`}</p></div>`;
+}
+async function markDone(id){
+  const f = findTask(id);
+  const r = await post({ action:'task', name: CRED.name, pin: CRED.pin, id, kind: f.t.kind, done: true });
+  if(!r.ok) return toast(r.msg || 'Could not save.');
+  f.t.done = true; toast('Saved!'); show(ME);
+}
+
+/* ---------- vocabulary ---------- */
+let QUIZ = null;
+function renderVocab(t, head){
+  const W = (t.data && t.data.words) || [];
+  if(!W.length){ $('view').innerHTML = head + `<p class="muted">This word list is coming soon.</p></div>`; return; }
+  if(QUIZ && QUIZ.id === t.id) return renderQuiz(t, head);
+  $('view').innerHTML = head + `<p class="sub">${esc(t.details)}${t.score ? ' Your best score: <b>' + esc(t.score) + '</b>.' : ''}</p>
+    <div class="words">${W.map(w => `<div class="word"><b>${esc(w.w)}</b><em>${esc(w.p)}</em><div class="uz">${esc(w.uz)}</div><div class="ex">${esc(w.ex)}</div></div>`).join('')}</div>
+    <button class="btn red" onclick="startQuiz('${t.id}')">Start the quiz</button></div>`;
+}
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function blankOut(ex, w){
+  const rx = s => new RegExp('\\b' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-z]*', 'i');
+  for(const cand of [w, w.replace(/e$/, ''), w.split(' ')[0].length > 4 ? w.split(' ')[0].slice(0, -1) : null]){
+    if(cand && rx(cand).test(ex)) return ex.replace(rx(cand), '_____');
+  }
+  return null;
+}
+function startQuiz(id){
+  const t = findTask(id).t, W = t.data.words;
+  const qs = shuffle(W).map((w, i) => {
+    const others = shuffle(W.filter(x => x !== w)).slice(0, 3);
+    const blank = blankOut(w.ex, w.w);
+    if(i % 2 === 0 && blank) return { q: 'Complete the sentence: ' + blank, ans: w.w, opts: shuffle([w, ...others].map(x => x.w)) };
+    if(i % 3 === 1) return { q: 'What does “' + w.w + '” mean?', ans: w.uz, opts: shuffle([w, ...others].map(x => x.uz)) };
+    return { q: 'Which word means “' + w.uz + '”?', ans: w.w, opts: shuffle([w, ...others].map(x => x.w)) };
+  });
+  QUIZ = { id, qs, picks: {}, checked: false };
+  render();
+}
+function renderQuiz(t, head){
+  const Q = QUIZ;
+  const score = Q.qs.filter((q, i) => Q.picks[i] === q.ans).length;
+  $('view').innerHTML = head + `<p class="sub">${Q.checked ? `<b style="font-size:20px;color:var(--ink)">You got ${score} / ${Q.qs.length}</b>` : 'Choose the right answer for each question, then press Check.'}</p>
+    ${Q.qs.map((q, i) => `<div class="q"><p>${i + 1}. ${esc(q.q)}</p><div class="opts">${q.opts.map(o => {
+      let c = 'opt'; if(Q.picks[i] === o) c += ' sel';
+      if(Q.checked){ if(o === q.ans) c += ' right'; else if(Q.picks[i] === o) c += ' wrong'; }
+      return `<button class="${c}" ${Q.checked ? 'disabled' : ''} onclick="pick(${i}, this)">${esc(o)}</button>`; }).join('')}</div></div>`).join('')}
+    ${Q.checked ? `<button class="btn red" onclick="startQuiz('${t.id}')">Try again</button> <button class="btn light" onclick="QUIZ=null;render()">Back to the words</button>`
+                : `<button class="btn red" onclick="checkQuiz()">Check</button>`}</div>`;
+}
+function pick(i, el){ QUIZ.picks[i] = el.textContent; render(); }
+async function checkQuiz(){
+  const Q = QUIZ, n = Object.keys(Q.picks).length;
+  if(n < Q.qs.length && !(await ask((Q.qs.length - n) + ' questions have no answer. Check anyway?', 'Check'))) return;
+  Q.checked = true;
+  const score = Q.qs.filter((q, i) => Q.picks[i] === q.ans).length;
+  render(); window.scrollTo(0, 0);
+  const f = findTask(Q.id);
+  const r = await post({ action:'task', name: CRED.name, pin: CRED.pin, id: Q.id, kind:'vocab', score: score + '/' + Q.qs.length, done: true });
+  if(r.ok){ const best = (Number(String(f.t.score).split('/')[0]) || 0) < score; if(best || !f.t.score) f.t.score = score + '/' + Q.qs.length; f.t.done = true; toast('Score saved'); }
+  else toast(r.msg || 'Could not save the score.');
+}
+
+/* ---------- writing ---------- */
+function wc(s){ s = String(s || '').trim(); return s ? s.split(/\s+/).length : 0; }
+function renderWriting(t, head){
+  const d = t.data || {}, key = 'bt_draft_' + CRED.name + '_' + t.id;
+  const draft = t.answer || load(key) || '';
+  const tbl = d.table ? `<table class="dt"><caption style="text-align:left;font-weight:700;padding-bottom:4px">${esc(d.table.title)}</caption><tr>${d.table.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${d.table.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : '';
+  const marked = !!t.band;
+  $('view').innerHTML = head + `<p class="sub">Spend about ${d.task === 'Task 1' ? '20' : '40'} minutes. Write at least ${d.min || 150} words.</p>
+    <div class="prompt">${esc(d.prompt || t.details)}</div>${tbl}
+    ${marked ? `<div class="mark-box">Teacher's band: <b>${esc(t.band)}</b>${t.comment ? `<p style="margin:6px 0 0">${esc(t.comment)}</p>` : ''}</div>` : ''}
+    <textarea id="wTxt" ${marked ? 'readonly' : ''} spellcheck="false" aria-label="Your answer" placeholder="Type your answer here…">${esc(draft)}</textarea>
+    <p class="sub" id="wCount">${wc(draft)} words</p>
+    ${marked ? '' : `<button class="btn red" onclick="sendWriting('${t.id}')">${t.done ? 'Update my answer' : 'Submit to my teacher'}</button>
+      <span class="muted" style="font-size:14px;margin-left:8px">${t.done ? 'Submitted. You can still change it until your teacher marks it.' : 'Your draft is saved on this device as you type.'}</span>`}</div>`;
+  const ta = $('wTxt');
+  if(!marked) ta.addEventListener('input', () => { $('wCount').textContent = wc(ta.value) + ' words'; store(key, ta.value); });
+}
+async function sendWriting(id){
+  const f = findTask(id), txt = $('wTxt').value, min = (f.t.data && f.t.data.min) || 150;
+  if(wc(txt) < 20) return toast('Write your answer first.');
+  if(wc(txt) < min && !(await ask('You have ' + wc(txt) + ' words; the task asks for at least ' + min + '. Send anyway?', 'Send'))) return;
+  const r = await post({ action:'task', name: CRED.name, pin: CRED.pin, id, kind:'writing', answer: txt, done: true });
+  if(!r.ok) return toast(r.msg || 'Could not send.');
+  f.t.answer = txt; f.t.done = true; toast('Sent to your teacher!'); show(ME);
+}
+
+/* ---------- results + board ---------- */
+function vResults(){
+  const R = ME.results.slice().reverse();
+  $('view').innerHTML = `<div class="card"><h2>My mock results</h2><p class="sub">Writing and Speaking bands appear after your teacher marks them.</p>
+    ${R.length ? `<div style="overflow-x:auto"><table class="res"><tr><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th></tr>
+    ${R.map(r => `<tr><td><b>${esc(r.mock)}</b><br><span class="muted">${esc(r.updated)}</span>${r.note ? `<div class="muted" style="margin-top:4px">&#128172; ${esc(r.note)}</div>` : ''}</td>
+      <td>${esc(r.lb || '–')}${r.l !== '' ? `<br><span class="muted">${esc(r.l)}/40</span>` : ''}</td><td>${esc(r.rb || '–')}${r.r !== '' ? `<br><span class="muted">${esc(r.r)}/40</span>` : ''}</td>
+      <td><b>${esc(r.lr || '–')}</b></td><td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td></tr>`).join('')}</table></div>`
+      : '<p class="muted">No mock results yet. Take a test from your plan!</p>'}</div>`;
+}
+function vBoard(){
+  const rows = ME.board;
+  const order = (window.btMockOrder || (x => x.sort()))([...new Set(rows.map(r => r.m))]);
+  const sel = vBoard.sel !== undefined ? vBoard.sel : (order[order.length - 1] || '');
+  const best = new Map();
+  rows.filter(r => !sel || r.m === sel).forEach(r => {
+    const v = Math.round(Number(r.lb) + Number(r.rb)) / 2, t = Number(r.l) + Number(r.r), c = best.get(r.n);
+    if(!c || v > c.v || (v === c.v && t > c.t)) best.set(r.n, { r, v, t });
+  });
+  const list = [...best.values()].sort((a, b) => b.v - a.v || b.t - a.t);
+  let place = 0, prev = '';
+  $('view').innerHTML = `<div class="card lb"><h2>${esc(ME.group)} leaderboard</h2><p class="sub">Listening + Reading band. Only students in your group.</p>
+    <select onchange="vBoard.sel=this.value;vBoard()" aria-label="Mock test" style="padding:8px;border-radius:8px;border:1px solid #c9ccd3;margin-bottom:8px">
+      <option value="">All mocks · best result</option>${order.map(m => `<option ${m === sel ? 'selected' : ''} value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
+    ${list.length ? list.map((x, i) => { const k = x.v + '|' + x.t; if(k !== prev){ place = i + 1; prev = k; }
+      return `<div class="row ${x.r.me ? 'me' : ''}"><div class="medal ${place <= 3 ? 'm' + place : ''}">${place}</div><div><b>${esc(x.r.n)}${x.r.me ? ' (you)' : ''}</b>
+        <span class="muted" style="font-size:13px">L ${esc(x.r.lb)} · R ${esc(x.r.rb)}${sel ? '' : ' · ' + esc(x.r.m)}</span></div><div class="sc">${x.v.toFixed(1)}</div></div>`; }).join('')
+      : '<p class="muted">No results in your group for this mock yet.</p>'}</div>`;
+}
+
+/* ---------- start ---------- */
+(function(){
+  CRED = load('bt_me');
+  if(CRED && CRED.name && CRED.pin){ $('loginBox').classList.add('hidden'); $('hSub').textContent = 'Loading…'; refresh().catch(() => { $('loginBox').classList.remove('hidden'); $('hSub').textContent = 'No connection. Check the internet.'; }); }
+})();
+</script>
+</body>
+</html>
