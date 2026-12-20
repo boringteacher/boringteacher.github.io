@@ -1,9 +1,364 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boring Teacher — Teacher</title>
 <meta name="robots" content="noindex">
-<title>Boring Teacher — Teacher page</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec">
-<style>body{font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#1b1b1f;color:#fff}a{color:#ff5a72}</style>
-</head><body><p>Opening the teacher page… <a href="https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec">Click here if it does not open.</a></p>
-<script>location.replace('https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec');</script>
-</body></html>
+<style>
+:root{--red:#E31837;--red2:#b8122b;--ink:#16181d;--ink2:#5b6270;--line:#e6e7eb;--bg:#f5f5f6;--ok:#1e7e34;--okbg:#e8f5ec;--warn:#9a5b00;--warnbg:#fff4e5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+button,input,textarea,select{font:inherit}
+.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.top .in{max-width:1280px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mark{font:800 17px/.95 Arial;color:#ff5a72;text-decoration:none;margin-right:14px}
+.tab{background:none;border:0;color:#cfd2d8;font-weight:700;padding:10px 12px;border-radius:6px;cursor:pointer;min-height:40px}
+.tab:hover{background:#2a2d35}.tab.on{color:#fff;background:#2a2d35}
+.tab .n{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:4px}
+.sp{flex:1}
+main{max-width:1280px;margin:0 auto;padding:16px 16px 80px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{font-size:19px;margin:0 0 4px}.sub{color:var(--ink2);font-size:13.5px;margin:0 0 12px}
+.btn{border:0;border-radius:7px;padding:9px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.btn.red{background:var(--red);color:#fff}.btn.dark{background:var(--ink);color:#fff}.btn.light{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+input,select,textarea{border:1px solid #c9ccd3;border-radius:7px;padding:8px 10px;background:#fff}
+textarea{width:100%;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table.g{border-collapse:collapse;width:100%;font-size:13.5px}
+table.g th,table.g td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+table.g th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);background:#fafafb}
+table.g tr.click{cursor:pointer}table.g tr.click:hover td{background:#fafafb}
+.c{font-weight:800;border-radius:6px;padding:3px 8px;display:inline-block;font-size:12.5px;white-space:nowrap}
+.c.y{background:var(--okbg);color:var(--ok)}.c.n{background:#f1f2f4;color:#9aa0aa}.c.w{background:var(--warnbg);color:var(--warn)}
+.muted{color:var(--ink2)}.hidden{display:none!important}
+.login{max-width:380px;margin:60px auto}
+.err{color:var(--red);font-weight:700;min-height:1.4em}
+.ans{white-space:pre-wrap;background:#fafafb;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:420px;overflow:auto;font-size:14px}
+.prompt{background:var(--bg);border-left:4px solid var(--red);padding:10px 12px;border-radius:4px;margin:6px 0 10px;font-size:14px}
+.taskEd{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#fcfcfd}
+.taskEd label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.3px}
+.taskEd input,.taskEd textarea,.taskEd select{width:100%}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;z-index:30}
+.pill{display:inline-block;background:#eef0f3;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin-right:4px}
+.stat{display:inline-block;margin-right:18px}.stat b{font-size:22px;display:block}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="/">Boring<br>Teacher</a>
+  <span id="tabs" class="row hidden">
+    <button class="tab on" data-v="today" onclick="go('today')">Today</button>
+    <button class="tab" data-v="marking" onclick="go('marking')">To mark <span class="n hidden" id="nMark"></span></button>
+    <button class="tab" data-v="students" onclick="go('students')">Students</button>
+    <button class="tab" data-v="results" onclick="go('results')">Mock results</button>
+    <button class="tab" data-v="schedule" onclick="go('schedule')">Schedule</button>
+  </span>
+  <span class="sp"></span>
+  <button class="tab hidden" id="refBtn" onclick="loadData()">&#8635; Refresh</button>
+  <button class="tab hidden" id="outBtn" onclick="SS.del('bt_tp');location.reload()">Log out</button>
+</div></header>
+<main>
+  <div class="card login" id="loginBox">
+    <h2>Teacher page</h2><p class="sub">Students, daily tasks, results and the holiday schedule.</p>
+    <form onsubmit="return login(event)">
+      <label for="pw" style="font-weight:700">Teacher password</label>
+      <input id="pw" type="password" autocomplete="current-password" style="width:100%;margin:6px 0 8px">
+      <div class="err" id="lErr" role="alert"></div>
+      <button class="btn red" style="width:100%" id="lBtn">Open</button>
+    </form>
+  </div>
+  <div id="view"></div>
+</main>
+<script src="/mocks.js"></script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KIND = { vocab:'Vocabulary', test:'Full mock', writing:'Writing', outside:'Outside task', listening:'Listening test', reading:'Reading test', speaking:'Content / speaking', break:'Break' };
+const real = t => t.kind !== 'break';
+const tKey = t => (String(t.time || '').match(/\d{1,2}:\d{2}/) || ['99:99'])[0].padStart(5, '0');
+const byTime = a => a.slice().sort((x, y) => tKey(x) < tKey(y) ? -1 : tKey(x) > tKey(y) ? 1 : 0);
+const STD = d => [
+  { kind:'listening', time:'09:00–10:00', title:'Listening test 1 + analysing', details:'Do the test, then analyse every wrong answer.', data:{ test: 'L' + String(2 * d - 1).padStart(3, '0') } },
+  { kind:'listening', time:'10:00–11:00', title:'Listening test 2 + analysing', details:'Do the test, then analyse every wrong answer.', data:{ test: 'L' + String(2 * d).padStart(3, '0') } },
+  { kind:'speaking', time:'11:00–12:00', title:'English content / speaking', details:'', data:{} },
+  { kind:'break', time:'12:00–13:00', title:'Break / lunch', details:'', data:{} },
+  { kind:'reading', time:'13:00–14:30', title:'Reading + proof', details:'Do the test. For every answer, find the proof in the passage.', data:{ test: 'R' + String(d).padStart(3, '0') } },
+  { kind:'reading', time:'14:30–15:00', title:'Passage 3', details:'One passage, 20 minutes.', data:{ test: 'V13-' + String(d < 24 ? d : 25).padStart(2, '0') } },
+  { kind:'writing', time:'15:00–17:00', title: d % 2 ? 'Writing Task 1' : 'Writing Task 2', details:'', data:{ task: d % 2 ? 'Task 1' : 'Task 2', prompt:'', min: d % 2 ? 150 : 250 } }
+].map(t => Object.assign({ id:'', link:'', groups:'IELTS 3' }, t));
+const SS = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
+let PASS = SS.get('bt_tp') || '', D = null, VIEW = 'today', STATE = {};
+function ask(msg, yes){
+  return new Promise(res => {
+    const w = document.createElement('div');
+    w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px';
+    w.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#16181d;border-radius:12px;padding:20px;max-width:420px;width:100%">'
+      + '<p style="margin:0 0 16px;font-weight:700"></p><div style="display:flex;gap:8px;justify-content:flex-end">'
+      + '<button class="btn light" data-a="0">Cancel</button><button class="btn red" data-a="1"></button></div></div>';
+    w.querySelector('p').textContent = msg; w.querySelector('[data-a="1"]').textContent = yes || 'Yes';
+    w.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if(a !== undefined || e.target === w){ w.remove(); res(a === '1'); } });
+    document.body.appendChild(w); w.querySelector('[data-a="1"]').focus();
+  });
+}
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+async function call(op, extra){
+  const r = await fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action:'teacher', pass: PASS, op }, extra || {})) });
+  return r.json();
+}
+async function login(e){
+  e.preventDefault(); PASS = $('pw').value; $('lErr').textContent = 'Checking…'; $('lBtn').disabled = true;
+  try{ await loadData(true); }catch(err){ $('lErr').textContent = 'No connection. Try again.'; }
+  $('lBtn').disabled = false; return false;
+}
+async function loadData(fromLogin){
+  const d = await call('data');
+  if(!d.ok){ SS.del('bt_tp'); $('loginBox').classList.remove('hidden'); $('lErr').textContent = d.msg || 'Wrong password.'; return; }
+  $('lErr').textContent = ''; SS.set('bt_tp', PASS); D = d; index();
+  ['loginBox'].forEach(id => $(id).classList.add('hidden')); ['tabs','refBtn','outBtn'].forEach(id => $(id).classList.remove('hidden'));
+  if(!fromLogin) toast('Updated');
+  render();
+}
+function index(){
+  D.byName = {}; D.students.forEach(s => D.byName[s.name] = s);
+  D.groups = [...new Set(D.students.filter(s => s.active).map(s => s.group))].sort();
+  D.taskOf = {}; D.tasks.forEach(t => (D.taskOf[t.name] = D.taskOf[t.name] || {})[t.id] = t);
+  const toMark = D.tasks.filter(t => t.kind === 'writing' && t.answer && !t.band).length +
+    D.results.filter(r => (r.w1 || r.w2) && r.wb === '').length;
+  $('nMark').textContent = toMark; $('nMark').classList.toggle('hidden', !toMark);
+}
+function go(v){ VIEW = v; STATE = {}; render(); window.scrollTo(0, 0); }
+function render(){
+  document.querySelectorAll('.tab[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
+  ({ today: vToday, marking: vMarking, students: vStudents, results: vResults, schedule: vSchedule, profile: vProfile })[VIEW]();
+}
+function dayOf(n){ return D.schedule[n - 1]; }
+function forGroup(t, g){ return !t.groups || t.groups.split(',').some(x => x.trim().toLowerCase() === String(g).trim().toLowerCase()); }
+function isDone(s, t){
+  const p = (D.taskOf[s.name] || {})[t.id];
+  if(p && p.done) return p;
+  if(t.data && t.data.mock){ const r = testRes(s, t); if(r) return { done: true, auto: true, r }; }
+  return null;
+}
+function wrongOf(p){ try{ const a = JSON.parse(p.answer || '{}'); return (a.b !== undefined && a.b !== '' ? 'Band ' + a.b + '. ' : '') + (a.w && a.w.length ? 'Wrong: ' + a.w.join(', ') : 'All correct'); }catch(e){ return ''; } }
+function testRes(s, t){
+  const need = t.data.need || '';
+  return D.results.filter(r => r.name === s.name && r.mock === t.data.mock && (need === 'listening' ? r.lb !== '' : need === 'reading' ? r.r !== '' : r.stage && r.stage !== 'listening')).pop() || null;
+}
+function cell(s, t){
+  const p = isDone(s, t);
+  if(!p) return '<span class="c n">–</span>';
+  if(p.r && t.data.need === 'listening') return `<span class="c y">${esc(p.r.l)}/40</span>`;
+  if(p.r && t.data.need === 'reading') return `<span class="c y">${esc(p.r.r)}${t.data.of ? '/' + esc(t.data.of) : '/40'}</span>`;
+  if((t.kind === 'listening' || t.kind === 'reading') && p.score) return `<span class="c y" title="${esc(wrongOf(p))}">${esc(p.score)}</span>`;
+  if(t.kind === 'vocab') return `<span class="c y">${esc(p.score || '✓')}</span>`;
+  if(t.kind === 'writing') return p.band ? `<span class="c y">${esc(p.band)}</span>` : `<span class="c w">to mark</span>`;
+  return '<span class="c y">✓</span>';
+}
+function fmt(s){ const d = new Date(s + 'T12:00:00'); return d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }); }
+
+/* ---------- Today ---------- */
+function vToday(){
+  const n = STATE.day || Math.max(1, Math.min(25, D.today));
+  const day = dayOf(n), g = STATE.group || D.groups[0] || '';
+  const studs = D.students.filter(s => s.active && s.group === g);
+  const tasks = byTime(day.tasks.filter(t => forGroup(t, g) && real(t)));
+  const full = studs.filter(s => tasks.every(t => isDone(s, t))).length;
+  $('view').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between">
+    <div><h2>Day ${n} · ${fmt(day.date)}</h2><p class="sub" style="margin:0">${D.today < 1 ? 'The holiday starts on ' + fmt(D.start) : D.today > 25 ? 'The holiday plan has finished' : 'Today is day ' + D.today}</p></div>
+    <div class="row"><button class="btn light" ${n <= 1 ? 'disabled' : ''} onclick="STATE.day=${n - 1};render()">&larr; Day ${n - 1}</button>
+      <button class="btn light" ${n >= 25 ? 'disabled' : ''} onclick="STATE.day=${n + 1};render()">Day ${n + 1} &rarr;</button>
+      <select onchange="STATE.group=this.value;render()">${D.groups.map(x => `<option ${x === g ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <p style="margin:12px 0"><span class="stat"><b>${full} / ${studs.length}</b><span class="muted">did everything</span></span>
+      ${tasks.map(t => `<span class="stat"><b>${studs.filter(s => isDone(s, t)).length}</b><span class="muted">${esc(KIND[t.kind])}</span></span>`).join('')}</p>
+    <div style="overflow-x:auto"><table class="g"><tr><th>Student</th>${tasks.map(t => `<th>${t.time ? esc(t.time) + '<br>' : ''}${esc(t.title)}</th>`).join('')}<th>Days fully done</th></tr>
+    ${studs.map(s => `<tr class="click" onclick="openProfile('${esc(s.name).replace(/'/g, "\\'")}')"><td><b>${esc(s.name)}</b></td>${tasks.map(t => `<td>${cell(s, t)}</td>`).join('')}
+      <td>${D.schedule.filter(x => x.day <= Math.min(D.today, 25) && x.tasks.filter(t => forGroup(t, s.group) && real(t)).length && x.tasks.filter(t => forGroup(t, s.group) && real(t)).every(t => isDone(s, t))).length} / ${Math.max(0, Math.min(D.today, 25))}</td></tr>`).join('')}
+    </table></div>${tasks.length ? '' : '<p class="muted">No tasks on this day for this group.</p>'}</div>`;
+}
+
+/* ---------- To mark ---------- */
+function vMarking(){
+  const hw = D.tasks.filter(t => t.kind === 'writing' && t.answer && !t.band);
+  const mk = D.results.filter(r => (r.w1 || r.w2) && r.wb === '');
+  $('view').innerHTML = `<div class="card"><h2>Holiday writing to mark (${hw.length})</h2><p class="sub">Oldest first. The student sees your band and comment on their page.</p>
+    ${hw.length ? hw.sort((a, b) => a.updated < b.updated ? -1 : 1).map(t => markTaskHTML(t, true)).join('') : '<p class="muted">Nothing to mark.</p>'}</div>
+    <div class="card"><h2>Mock writing to mark (${mk.length})</h2>${mk.length ? mk.map(r => markMockHTML(r)).join('') : '<p class="muted">Nothing to mark.</p>'}</div>`;
+}
+function promptOf(id){ for(const d of D.schedule) for(const t of d.tasks) if(t.id === id) return t; return null; }
+function markTaskHTML(t, withName){
+  const s = promptOf(t.id), d = (s && s.data) || {};
+  return `<div class="taskEd" id="mt${t.row}">${withName ? `<b>${esc(t.name)}</b> <span class="muted">· ${esc(t.group)} · </span>` : ''}<b>Day ${t.day} · ${esc(s ? s.title : t.id)}</b>
+    <span class="muted"> · ${esc(t.words)} words · sent ${esc(t.updated)}</span>
+    ${d.prompt ? `<div class="prompt">${esc(d.prompt)}</div>` : ''}<div class="ans">${esc(t.answer)}</div>
+    <div class="row" style="margin-top:8px"><label>Band <select id="b${t.row}">${['', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9'].map(b => `<option ${String(t.band) === b ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+      <input id="cm${t.row}" placeholder="Comment for the student" value="${esc(t.comment)}" style="flex:1;min-width:220px">
+      <button class="btn red" onclick="saveTaskMark(${t.row})">Save mark</button></div></div>`;
+}
+async function saveTaskMark(row){
+  const band = $('b' + row).value, comment = $('cm' + row).value;
+  if(!band) return toast('Choose a band first');
+  const r = await call('markTask', { row, band, comment });
+  if(!r.ok) return toast(r.msg || 'Not saved');
+  const t = D.tasks.find(x => x.row === row); t.band = band; t.comment = comment; index(); toast('Saved'); render();
+}
+function markMockHTML(r){
+  const sel = (id, v) => `<select id="${id}">${['', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9'].map(b => `<option ${String(v) === b ? 'selected' : ''}>${b}</option>`).join('')}</select>`;
+  return `<div class="taskEd"><b>${esc(r.name)}</b> <span class="muted">· ${esc(r.group)} · ${esc(r.mock)} · L ${esc(r.lb)} R ${esc(r.rb)}</span>
+    <div class="grid2" style="margin-top:6px"><div><b>Task 1</b> <span class="muted">(${esc(r.w1w || 0)} words)</span><div class="ans">${esc(r.w1 || '—')}</div></div>
+    <div><b>Task 2</b> <span class="muted">(${esc(r.w2w || 0)} words)</span><div class="ans">${esc(r.w2 || '—')}</div></div></div>
+    <div class="row" style="margin-top:8px"><label>Task 1 ${sel('t1' + r.row, r.t1b)}</label><label>Task 2 ${sel('t2' + r.row, r.t2b)}</label>
+      <label>Writing ${sel('wb' + r.row, r.wb)}</label><label>Speaking ${sel('sb' + r.row, r.sb)}</label>
+      <input id="nt${r.row}" placeholder="Comment" value="${esc(r.note)}" style="flex:1;min-width:200px">
+      <button class="btn red" onclick="saveMockMark(${r.row})">Save</button></div></div>`;
+}
+async function saveMockMark(row){
+  const v = id => $(id + row).value;
+  const res = await call('markMock', { row, t1b: v('t1'), t2b: v('t2'), wb: v('wb'), sb: v('sb'), note: v('nt') });
+  if(!res.ok) return toast(res.msg || 'Not saved');
+  const r = D.results.find(x => x.row === row); r.t1b = v('t1'); r.t2b = v('t2'); r.wb = v('wb'); r.sb = v('sb'); r.note = v('nt');
+  index(); toast('Saved'); render();
+}
+
+/* ---------- Students + profile ---------- */
+function vStudents(){
+  const today = Math.max(0, Math.min(D.today, 25));
+  $('view').innerHTML = `<div class="card"><h2>Students (${D.students.filter(s => s.active).length} active)</h2>
+    <p class="sub">Click a student to open their profile. Students log in with their name and PIN.</p>
+    <div style="overflow-x:auto"><table class="g"><tr><th>Name</th><th>Group</th><th>PIN</th><th>Tasks done</th><th>Best L+R</th><th>Active</th></tr>
+    ${D.students.map(s => { const all = D.schedule.filter(x => x.day <= today).flatMap(x => x.tasks.filter(t => forGroup(t, s.group) && real(t)));
+      const best = Math.max(0, ...D.results.filter(r => r.name === s.name && r.lr !== '').map(r => Number(r.lr) || 0));
+      return `<tr class="click" onclick="openProfile('${esc(s.name).replace(/'/g, "\\'")}')"><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td>${esc(s.pin)}</td>
+      <td>${all.filter(t => isDone(s, t)).length} / ${all.length}</td><td>${best ? best.toFixed(1) : '–'}</td><td>${s.active ? 'yes' : '<span class="c n">no</span>'}</td></tr>`; }).join('')}</table></div></div>
+    <div class="card"><h2>Add a student</h2><div class="row">
+      <input id="nsName" placeholder="First name Surname" style="min-width:220px"><input id="nsGroup" placeholder="Group, e.g. IELTS 1" list="grpList">
+      <datalist id="grpList">${D.groups.map(g => `<option>${esc(g)}</option>`).join('')}</datalist>
+      <input id="nsPin" placeholder="PIN" style="width:110px"><button class="btn red" onclick="addStudent()">Add</button></div></div>`;
+}
+async function addStudent(){
+  const name = $('nsName').value.trim(), group = $('nsGroup').value.trim(), pin = $('nsPin').value.trim();
+  if(!name || !group || !pin) return toast('Name, group and PIN are needed');
+  const r = await call('student', { name, group, pin }); if(!r.ok) return toast(r.msg || 'Not saved');
+  toast('Added'); loadData(true);
+}
+function openProfile(name){ VIEW = 'profile'; STATE = { name }; render(); window.scrollTo(0, 0); }
+function vProfile(){
+  const s = D.byName[STATE.name]; if(!s) return go('students');
+  const res = D.results.filter(r => r.name === s.name);
+  const days = D.schedule.filter(x => x.day <= Math.min(D.today, 25));
+  $('view').innerHTML = `<button class="btn light" onclick="go('students')">&larr; Students</button>
+    <div class="card" style="margin-top:10px"><h2>${esc(s.name)}</h2><p class="sub">${esc(s.group)} · PIN ${esc(s.pin)} · ${s.active ? 'active' : 'not active'}</p>
+      <div class="row"><label>Group <input id="pg" value="${esc(s.group)}" list="grpList2"></label><datalist id="grpList2">${D.groups.map(g => `<option>${esc(g)}</option>`).join('')}</datalist>
+      <label>PIN <input id="pp" value="${esc(s.pin)}" style="width:100px"></label>
+      <label><input type="checkbox" id="pa" ${s.active ? 'checked' : ''}> Active</label>
+      <button class="btn dark" onclick="saveStudent(${s.row})">Save changes</button></div></div>
+    <div class="card"><h2>Mock results</h2>${res.length ? `<div style="overflow-x:auto"><table class="g"><tr><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Wrong (L / R)</th></tr>
+      ${res.map(r => `<tr><td><b>${esc(r.mock)}</b><br><span class="muted">${esc(r.updated)} · ${esc(r.stage)}</span></td><td>${esc(r.lb || '–')} <span class="muted">${esc(r.l)}</span></td><td>${esc(r.rb || '–')} <span class="muted">${esc(r.r)}</span></td>
+        <td><b>${esc(r.lr || '–')}</b></td><td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.lw)} / ${esc(r.rw)}</td></tr>`).join('')}</table></div>
+      ${res.filter(r => r.w1 || r.w2).map(r => markMockHTML(r)).join('')}` : '<p class="muted">No mock results yet.</p>'}</div>
+    <div class="card"><h2>Holiday tasks</h2>${days.length ? `<table class="g"><tr><th>Day</th><th>Task</th><th>Result</th><th>When</th></tr>
+      ${days.flatMap(x => byTime(x.tasks.filter(t => forGroup(t, s.group) && real(t))).map(t => { const p = (D.taskOf[s.name] || {})[t.id];
+        return `<tr><td>${x.day}</td><td>${t.time ? '<span class="muted">' + esc(t.time) + '</span> ' : ''}${esc(t.title)}</td><td>${cell(s, t)}</td><td class="muted">${esc(p ? p.updated : '')}</td></tr>`; })).join('')}</table>` : '<p class="muted">The holiday has not started.</p>'}
+      ${D.tasks.filter(t => t.name === s.name && t.kind === 'writing' && t.answer).map(t => markTaskHTML(t, false)).join('')}</div>`;
+}
+async function saveStudent(row){
+  const s = D.students.find(x => x.row === row);
+  const r = await call('student', { row, name: s.name, group: $('pg').value.trim(), pin: $('pp').value.trim(), active: $('pa').checked });
+  if(!r.ok) return toast(r.msg || 'Not saved'); toast('Saved'); await loadData(true); openProfile(s.name);
+}
+
+/* ---------- Mock results ---------- */
+function vResults(){
+  const order = (window.btMockOrder || (x => x.sort()))([...new Set(D.results.map(r => r.mock).filter(Boolean))]);
+  const m = STATE.mock !== undefined ? STATE.mock : (order[order.length - 1] || ''), g = STATE.group || '';
+  const rows = D.results.filter(r => (!m || r.mock === m) && (!g || r.group === g)).sort((a, b) => (Number(b.lr) || 0) - (Number(a.lr) || 0));
+  $('view').innerHTML = `<div class="card"><h2>Mock results</h2><div class="row" style="margin-bottom:10px">
+    <select onchange="STATE.mock=this.value;render()"><option value="">All mocks</option>${order.map(x => `<option ${x === m ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+    <select onchange="STATE.group=this.value;render()"><option value="">All groups</option>${D.groups.map(x => `<option ${x === g ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+    <span class="muted">${rows.length} attempts</span></div>
+    <div style="overflow-x:auto"><table class="g"><tr><th>Student</th><th>Group</th><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Stage</th></tr>
+    ${rows.map(r => `<tr class="click" onclick="openProfile('${esc(r.name).replace(/'/g, "\\'")}')"><td><b>${esc(r.name)}</b></td><td>${esc(r.group)}</td><td>${esc(r.mock)}</td>
+      <td>${esc(r.lb || '–')} <span class="muted">${esc(r.l)}</span></td><td>${esc(r.rb || '–')} <span class="muted">${esc(r.r)}</span></td><td><b>${esc(r.lr || '–')}</b></td>
+      <td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.stage)}</td></tr>`).join('')}</table></div></div>`;
+}
+
+/* ---------- Schedule editor ---------- */
+function vSchedule(){
+  const n = STATE.day || Math.max(1, Math.min(25, D.today)), day = dayOf(n);
+  if(!STATE.edit || STATE.edit.day !== n) STATE.edit = { day: n, tasks: JSON.parse(JSON.stringify(day.tasks)) };
+  const T = STATE.edit.tasks, mocks = (window.BT_MOCKS || []);
+  $('view').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Schedule · Day ${n}</h2><p class="sub" style="margin:0">${fmt(day.date)}. Changes show to students after you press Save.</p></div>
+    <div class="row"><select onchange="STATE.day=Number(this.value);render()">${D.schedule.map(x => `<option value="${x.day}" ${x.day === n ? 'selected' : ''}>Day ${x.day} · ${fmt(x.date)} (${x.tasks.length})</option>`).join('')}</select></div></div>
+    ${T.map((t, i) => taskEditor(t, i, mocks)).join('')}
+    ${T.length ? '' : `<div class="taskEd"><b>This day is empty.</b> <button class="btn dark" onclick="STATE.edit.tasks=STD(${n});render()">Fill with the IELTS 3 timetable</button> <span class="muted">(9:00 Listening, 10:00 Listening, 11:00 Content/speaking, 12:00 Break, 13:00 Reading, 14:30 Passage 3, 15:00 Writing). Then add the tests and questions.</span></div>`}
+    <div class="row" style="margin-top:10px"><select id="newKind"><option value="listening">Listening test</option><option value="reading">Reading test</option><option value="speaking">Content / speaking</option><option value="writing">Writing</option><option value="break">Break</option><option value="test">Full mock</option><option value="vocab">Vocabulary</option><option value="outside">Outside task</option></select>
+      <button class="btn light" onclick="addTask()">+ Add task</button><span class="sp"></span>
+      <button class="btn light" onclick="STATE.edit=null;render()">Undo changes</button>
+      <button class="btn red" onclick="saveDay()">Save day ${n}</button></div></div>`;
+}
+function taskEditor(t, i, mocks){
+  const d = t.data || {};
+  let extra = '';
+  if(t.kind === 'vocab') extra = `<label>Words — one per line: word | part of speech | Uzbek meaning | example sentence</label>
+    <textarea rows="8" oninput="setWords(${i}, this.value)">${esc((d.words || []).map(w => [w.w, w.p, w.uz, w.ex].join(' | ')).join('\n'))}</textarea>`;
+  if(t.kind === 'listening' || t.kind === 'reading') extra = `<div class="grid2"><div><label>Practice test code</label><input value="${esc(d.test || '')}" oninput="E(${i}).data.test=this.value.trim().toUpperCase()" placeholder="${t.kind === 'listening' ? 'L001 = Full Listening Test 1' : 'R001 = Reading Test 1, V13-01 = Volume 13 Text 1'}"></div>
+    </div>`;
+  if(t.kind === 'test') extra = `<label>Mock test</label><select onchange="setTest(${i}, this.value)">${['', ...mocks].map(m => `<option ${m === d.mock ? 'selected' : ''} value="${esc(m)}">${esc(m || '— choose —')}</option>`).join('')}</select>`;
+  if(t.kind === 'writing') extra = `<div class="grid2"><div><label>Task</label><select onchange="E(${i}).data.task=this.value;E(${i}).data.min=this.value==='Task 1'?150:250"><option ${d.task === 'Task 1' ? 'selected' : ''}>Task 1</option><option ${d.task !== 'Task 1' ? 'selected' : ''}>Task 2</option></select></div>
+    <div><label>Minimum words</label><input type="number" value="${esc(d.min || 250)}" oninput="E(${i}).data.min=Number(this.value)"></div></div>
+    <label>Question (what the student sees)</label><textarea rows="3" oninput="E(${i}).data.prompt=this.value;E(${i}).details=this.value">${esc(d.prompt || '')}</textarea>
+    ${d.table ? `<label>Table (Task 1): first line = column names, one row per line, cells separated by |</label>
+      <input value="${esc(d.table.title)}" oninput="E(${i}).data.table.title=this.value" placeholder="Table title">
+      <textarea rows="5" style="margin-top:6px" oninput="setTable(${i}, this.value)">${esc([d.table.cols.join(' | '), ...d.table.rows.map(r => r.join(' | '))].join('\n'))}</textarea>`
+      : `<button class="btn light" style="margin-top:8px" onclick="E(${i}).data.table={title:'',cols:['','2020','2025'],rows:[]};render()">+ Add a data table</button>`}`;
+  return `<div class="taskEd"><div class="row" style="justify-content:space-between"><b>${KIND[t.kind] || t.kind} <span class="muted">${esc(t.id || 'new')}</span></b>
+      <span class="row"><button class="btn light" ${i === 0 ? 'disabled' : ''} onclick="moveTask(${i},-1)">&uarr;</button><button class="btn light" onclick="delTask(${i})">Delete</button></span></div>
+    <div class="grid2"><div><label>Time</label><input value="${esc(t.time || '')}" placeholder="09:00–10:00" oninput="E(${i}).time=this.value"></div>
+      <div><label>Title</label><input value="${esc(t.title)}" oninput="E(${i}).title=this.value"></div>
+      <div><label>Only for groups (empty = everyone)</label><input value="${esc(t.groups || '')}" placeholder="e.g. IELTS 3" oninput="E(${i}).groups=this.value"></div></div>
+    ${t.kind !== 'writing' && t.kind !== 'break' ? `<label>Instructions</label><textarea rows="2" oninput="E(${i}).details=this.value">${esc(t.details)}</textarea>` : ''}
+    ${['outside','test','listening','reading','speaking'].includes(t.kind) ? `<label>Link</label><input value="${esc(t.link || '')}" placeholder="https://…" oninput="E(${i}).link=this.value">` : ''}
+    ${extra}</div>`;
+}
+function E(i){ return STATE.edit.tasks[i]; }
+function setWords(i, txt){
+  E(i).data.words = txt.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ w: a[0], p: a[1] || '', uz: a[2] || '', ex: a[3] || '' }));
+}
+function setTest(i, m){ E(i).data.mock = m; const p = { 'Full Mock Test 06.11.2026':'/mock-06-11/', 'Full Mock Test 15.12.2026':'/mock-15-12/', 'Full Mock Test 16.10.2026':'/mock-16-10/' }[m]; if(p) E(i).link = p; if(m) E(i).title = 'Test: ' + m; render(); }
+function setTable(i, txt){ const L = txt.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a.join('')); E(i).data.table.cols = L[0] || []; E(i).data.table.rows = L.slice(1); }
+function addTask(){
+  const k = $('newKind').value;
+  const base = { vocab: { title:'Vocabulary: ', details:'Learn these words, then take the quiz.', data:{ topic:'', words:[] } },
+    test: { title:'Test: ', details:'Listening and Reading.', data:{ mock:'' } },
+    writing: { title:'Writing Task 2', details:'', data:{ task:'Task 2', prompt:'', min:250 } },
+    outside: { title:'', details:'', data:{} },
+    listening: { title:'Listening test', details:'', data:{ test:'' } },
+    reading: { title:'Reading test', details:'', data:{ test:'' } },
+    speaking: { title:'English content / speaking', details:'', data:{} },
+    break: { title:'Break', details:'', data:{} } }[k];
+  STATE.edit.tasks.push(Object.assign({ id:'', kind:k, link:'', groups:'IELTS 3', time:'' }, JSON.parse(JSON.stringify(base)))); render();
+}
+async function delTask(i){ if(!(await ask('Delete this task from day ' + STATE.edit.day + '? Students\' work on it stays in the Tasks sheet.', 'Delete'))) return; STATE.edit.tasks.splice(i, 1); render(); }
+function moveTask(i, d){ const T = STATE.edit.tasks, x = T.splice(i, 1)[0]; T.splice(i + d, 0, x); render(); }
+async function saveDay(){
+  const T = STATE.edit.tasks;
+  for(const t of T){
+    if(!t.title.trim()) return toast('Every task needs a title');
+    if(t.kind === 'test' && !(t.data && t.data.mock)) return toast('Choose the mock for the test task');
+    if((t.kind === 'listening' || t.kind === 'reading') && !(t.data && (t.data.test || t.data.mock))) return toast('Type the test code for “' + t.title + '”');
+    if(t.kind === 'writing' && !(t.data && t.data.prompt)) return toast('Write the question for the writing task');
+  }
+  const r = await call('saveDay', { day: STATE.edit.day, tasks: T });
+  if(!r.ok) return toast(r.msg || 'Not saved');
+  const keep = STATE.edit.day; await loadData(true); STATE = { day: keep }; toast('Day ' + keep + ' saved'); render();
+}
+
+/* ---------- start ---------- */
+if(PASS){ $('loginBox').classList.add('hidden'); loadData(true).catch(() => $('loginBox').classList.remove('hidden')); }
+</script>
+</body>
+</html>
