@@ -203,10 +203,10 @@ function viewIntro(){
       <li>Use headphones. The audio plays <b>once</b>, like the real exam. You can pause, but you can't go back.</li>
       <li>Write your answers in the answer sheet while you listen.</li>
       <li>After the audio ends, check your spelling, then press <b>Submit</b>.</li>
-      <li>Then <b>analyse</b>: you'll see the correct answers, the audio script, and a button that plays the audio from the place where each answer is.</li>` : `
+      <li>Then <b>analyse</b>: first you see only <b>which</b> answers are wrong. Listen again, find them yourself and write a new answer. After that you can open the correct answers, the explanations, the audio script, and a button that plays the audio from the place where each answer is.</li>` : `
       <li>You have <b>${T.minutes} minutes</b>. When the time is up, your answers are submitted automatically.</li>
       <li>For every answer, find the <b>proof</b> in the text, the exact words that show it.</li>
-      <li>After you submit, you'll see the correct answers and ${esc((T.reviewTitle || '').toLowerCase())}.</li>`}
+      <li>After you submit, first you see only <b>which</b> answers are wrong. Find the proof yourself and write a new answer. After that you can open the correct answers and ${esc((T.reviewTitle || '').toLowerCase())}.</li>`}
       <li>Your <b>first</b> attempt is the score your teacher sees.</li>
     </ul>
     ${!CRED ? `<div class="msg">You are not logged in, so your teacher won't see your score. <a href="/me/">Log in on My page</a>, then open this test again from your plan.</div>` : ''}
@@ -288,13 +288,50 @@ function submit(auto){
   res.at = Date.now(); res.mins = Math.round((Date.now() - S.startedAt) / 60000);
   const firstTime = !S.result;
   S.result = res; if(firstTime) S.first = res;
+  S.unlocked = false; S.second = {};
   S.view = 'result'; S.auto = !!auto; save();
   if(firstTime) send(res);
   render(); scrollTo(0, 0);
 }
 let rvTab = 'answers';
+function viewAnalyse(){
+  const r = S.result, L = T.kind === 'listening';
+  const sent = S.sent === 'yes' ? '<div class="msg ok">&#10003; Your teacher can see your score.</div>'
+    : S.sent === 'sending' ? '<div class="msg">Sending your score to your teacher…</div>'
+    : String(S.sent || '').startsWith('no:') ? `<div class="msg">Your score was not saved: ${esc(S.sent.slice(3))}</div>` : '';
+  const S2 = S.second || (S.second = {});
+  const wrongRows = r.rows.filter(x => !x.ok).map(x => `<tr><td><b>${x.q}</b></td><td class="you" style="color:var(--bad)">${esc(x.you) || '<span class="sub">(empty)</span>'}</td>
+      <td><input data-q2="${x.q}" value="${esc(S2[x.q] || '')}" placeholder="Your new answer" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;padding:8px 9px;border:1px solid #c9ccd3;border-radius:6px;min-height:38px"></td></tr>`).join('');
+  $('app').innerHTML = `<div class="card">
+      <p class="sub" style="margin:0">${L ? 'Listening' : 'Reading'} practice · Step 1 of 2: analyse</p>
+      <h1>${esc(T.title)}</h1>
+      ${S.auto ? '<div class="msg">Time was up, so your answers were submitted automatically.</div>' : ''}
+      <div class="score"><div><b>${r.n}/${r.of}</b><span>correct</span></div>${r.band !== '' ? `<div><b>${r.band}</b><span>band</span></div>` : ''}<div><b>${r.wrong.length}</b><span>to analyse</span></div></div>
+      ${sent}
+      ${r.wrong.length ? `<div class="msg"><b>Don't look at the answers yet.</b> ${L
+        ? 'Listen again (you can pause and rewind now) and find each wrong answer yourself.'
+        : 'Go back to the text and find each wrong answer yourself. Underline the proof: the exact words that give the answer.'}
+        Write your new answer, then open the answers to check.</div>
+      ${L ? `<audio id="ra" controls preload="none"></audio>` : ''}
+      <table class="rv"><thead><tr><th>Q</th><th>Your answer</th><th>Your new answer</th></tr></thead><tbody>${wrongRows}</tbody></table>`
+      : '<div class="msg ok">All correct! Well done.</div>'}
+      <p style="margin-top:16px"><button class="btn red" id="unlock">${r.wrong.length ? "I've finished, show the answers" : 'See the answers'}</button> <a class="btn light" href="/me/">Back to my plan</a></p>
+      <h2 style="margin-top:22px">The test</h2>
+      ${T.pages.map((p, i) => `<img src="${TID}/${p}" alt="Test page ${i + 1}" loading="lazy" width="992" height="1404" style="display:block;width:100%;max-width:992px;height:auto;margin:0 auto 12px;border:1px solid var(--line);border-radius:6px">`).join('')}
+    </div>`;
+  document.querySelectorAll('[data-q2]').forEach(i => i.addEventListener('input', () => { S2[i.dataset.q2] = i.value; save(); }));
+  if(L && (T.audio || []).length) loadAudio().then(u => { $('ra').src = u; }).catch(() => {});
+  $('unlock').onclick = async () => {
+    const left = r.wrong.filter(q => !String(S2[q] || '').trim()).length;
+    if(left && !(await ask(`You haven't written a new answer for ${left} question${left > 1 ? 's' : ''}. Show the answers anyway?`, 'Show the answers', 'Keep analysing'))) return;
+    S.unlocked = true; S.view = 'result'; save(); render(); scrollTo(0, 0);
+  };
+}
 function viewResult(){
+  if(!S.unlocked) return viewAnalyse();
   const r = S.result, f = S.first || r, L = T.kind === 'listening';
+  const S2 = S.second || {};
+  const fixed = r.wrong.filter(q => matches(S2[q], T.key[q] || [])).length;
   const sent = S.sent === 'yes' ? '<div class="msg ok">&#10003; Your teacher can see your score.</div>'
     : S.sent === 'sending' ? '<div class="msg">Sending your score to your teacher…</div>'
     : String(S.sent || '').startsWith('no:') ? `<div class="msg">Your score was not saved: ${esc(S.sent.slice(3))}</div>`
@@ -302,14 +339,15 @@ function viewResult(){
   const again = r !== f ? `<p class="sub">This was a repeat. Your first score, <b>${f.n}/${f.of}</b>, is the one your teacher sees.</p>` : '';
   const rows = r.rows.map(x => {
     const e = T.ex && T.ex[x.q];
-    return `<tr class="${x.ok ? 'ok' : 'no'}"><td><b>${x.q}</b></td><td class="you">${esc(x.you) || '<span class="sub">(empty)</span>'}</td><td>${esc(x.right)}${e && e.x && !x.ok ? `<div class="ex">${esc(e.x)}</div>` : ''}</td>
+    const two = !x.ok && String(S2[x.q] || '').trim() ? `<div class="ex">2nd try: <b style="color:${matches(S2[x.q], T.key[x.q] || []) ? 'var(--ok)' : 'var(--bad)'}">${esc(S2[x.q])} ${matches(S2[x.q], T.key[x.q] || []) ? '&#10003;' : '&#10007;'}</b></div>` : '';
+    return `<tr class="${x.ok ? 'ok' : 'no'}"><td><b>${x.q}</b></td><td class="you">${esc(x.you) || '<span class="sub">(empty)</span>'}${two}</td><td>${esc(x.right)}${e && e.x && !x.ok ? `<div class="ex">${esc(e.x)}</div>` : ''}</td>
       <td class="mk">${x.ok ? '&#10003;' : '&#10007;'}</td>${L ? `<td>${e && e.t ? `<button class="jump" data-t="${secs(e.t)}">&#9654; ${esc(e.t)}</button>` : ''}</td>` : ''}</tr>`;
   }).join('');
   $('app').innerHTML = `<div class="card">
-      <p class="sub" style="margin:0">${L ? 'Listening' : 'Reading'} practice</p>
+      <p class="sub" style="margin:0">${L ? 'Listening' : 'Reading'} practice · Step 2 of 2: check</p>
       <h1>${esc(T.title)}</h1>
       ${S.auto ? '<div class="msg">Time was up, so your answers were submitted automatically.</div>' : ''}
-      <div class="score"><div><b>${r.n}/${r.of}</b><span>correct</span></div>${r.band !== '' ? `<div><b>${r.band}</b><span>band</span></div>` : ''}<div><b>${r.wrong.length}</b><span>to analyse</span></div></div>
+      <div class="score"><div><b>${r.n}/${r.of}</b><span>correct</span></div>${r.band !== '' ? `<div><b>${r.band}</b><span>band</span></div>` : ''}<div><b>${r.wrong.length}</b><span>to analyse</span></div>${r.wrong.length ? `<div><b>${fixed}/${r.wrong.length}</b><span>fixed on 2nd try</span></div>` : ''}</div>
       ${again}${sent}
       <div class="seg" role="tablist">
         <button class="${rvTab === 'answers' ? 'on' : ''}" data-tab="answers">Answers</button>
