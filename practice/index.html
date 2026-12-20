@@ -383,7 +383,7 @@ function bindJumps(){
 (function start(){
   if(!TID){ $('app').innerHTML = '<div class="card narrow"><h1>No test chosen</h1><p><a href="/me/">Go to My page</a></p></div>'; return; }
   const sc = document.createElement('script');
-  sc.src = TID + '/test.js?v=' + Date.now().toString(36).slice(0, -3);
+  sc.src = TID + '/test.js?v=' + Date.now();
   sc.onload = () => {
     T = window.TEST; KEY = 'bt_pr_' + TID + '_' + (CRED ? CRED.name : 'guest');
     $('ttl').textContent = T.title; document.title = T.title + ' — Boring Teacher';
