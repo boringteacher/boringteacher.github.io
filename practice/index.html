@@ -94,6 +94,21 @@ audio{width:100%;margin:6px 0 12px}
 .qbar .pill.ans{background:var(--ink);color:#fff;border-color:var(--ink)}
 .qbar .sp{margin-left:auto}
 .cdi-wrap .player{position:sticky;top:62px;z-index:15;margin-bottom:12px}
+
+/* ---------- reading: passage | questions ---------- */
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#fff;border:1px solid var(--line);border-radius:10px;height:calc(100vh - 150px);overflow:hidden}
+.rd-p,.rd-q{overflow:auto;padding:20px 24px 40px}
+.rd-p{border-right:3px solid var(--line);font-size:16px;line-height:1.7}
+.rd-p h2{font-size:20px;text-align:center;margin:4px 0 14px}.rd-p .sub{text-align:center}
+.rd-p p{margin:0 0 14px}.rd-p p b.pl{display:inline-block;min-width:22px;color:var(--ink)}
+.rd-q .cdi{border:0;padding:0;margin:0;max-width:none}
+.rd-tabs{display:none}
+.cdi .stmt{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cdi .stmt .qn{font-weight:800}
+.cdi .keyt{border-collapse:collapse;margin:6px 0 12px;font-size:14px}.cdi .keyt td{border:1px solid var(--line);padding:4px 10px}
+@media (max-width:900px){.rd{grid-template-columns:1fr;height:calc(100vh - 170px)}.rd-p{border-right:0}.rd.show-q .rd-p,.rd:not(.show-q) .rd-q{display:none}
+ .rd-tabs{display:flex;gap:6px;margin-bottom:8px}.rd-tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px;font-weight:700;min-height:44px}.rd-tabs button.on{background:var(--ink);color:#fff}
+ .cdi .stmt{grid-template-columns:28px 1fr}.cdi .stmt select{grid-column:2}}
 @media (max-width:900px){.qbar .pt i{display:none}.qbar .pt{padding:6px 9px}.qbar{gap:5px}.cdi-wrap .player{top:56px;padding:8px 10px}.cdi-wrap .player .note{display:none}.cdi{padding:16px 14px 24px}.cdi .mq{grid-template-columns:28px 1fr}.qbar .pills{display:none!important}}
 @media (max-width:900px){
   .work{grid-template-columns:1fr}
@@ -270,6 +285,8 @@ function cdiTokens(html){
   return html
     .replace(/\[\[g:(\d+)\]\]/g, (m, q) => `<input class="gap" data-q="${q}" placeholder="${q}" aria-label="Question ${q}" autocomplete="off" autocapitalize="off" spellcheck="false">`)
     .replace(/\[\[d:(\d+):([A-Z])-([A-Z])\]\]/g, (m, q, a, b) => { let o = '<option value=""></option>'; for(let c = a.charCodeAt(0); c <= b.charCodeAt(0); c++) o += `<option>${String.fromCharCode(c)}</option>`; return `<span class="mrow-sel"><select class="drop" data-q="${q}" aria-label="Question ${q}">${o}</select></span>`; })
+    .replace(/\[\[(tf|yn):(\d+)\]\]/g, (m, k, q) => { const o = k === 'tf' ? ['TRUE','FALSE','NOT GIVEN'] : ['YES','NO','NOT GIVEN']; return `<select class="drop" data-q="${q}" aria-label="Question ${q}"><option value=""></option>${o.map(x => `<option>${x}</option>`).join('')}</select>`; })
+    .replace(/\[\[s:(\d+):([^\]]+)\]\]/g, (m, q, list) => `<select class="drop" data-q="${q}" aria-label="Question ${q}"><option value=""></option>${list.split('|').map(x => `<option>${x}</option>`).join('')}</select>`)
     .replace(/\[\[mcq:([\d-]+)\]\]/g, (m, id) => {
       const d = T.mcq[id], L = 'ABCDEFGHIJ';
       const qs = id.split('-').map(Number), multi = qs.length > 1;
@@ -291,17 +308,29 @@ function viewCdi(){
   bindCdi(); drawBar();
   if(!AUD) setupPlayer(); else reattachPlayer();
 }
+function viewReading(){
+  const P = T.parts[CUR], X = T.passages[CUR];
+  const showQ = document.querySelector('.rd') && document.querySelector('.rd').classList.contains('show-q');
+  $('app').innerHTML = `<div class="rd-tabs"><button id="tP">Passage</button><button id="tQ">Questions ${P.qs[0]}–${P.qs[1]}</button></div>
+    <div class="rd ${showQ ? 'show-q' : ''}" id="rd"><div class="rd-p" id="rdp"><p class="sub">${T.parts.length > 1 ? 'Reading Passage ' + (CUR + 1) + ' · ' : ''}Questions ${P.qs[0]}–${P.qs[1]}</p><h2>${X.title}</h2>
+      ${X.paras.map(p => p.i ? `<p style="text-align:center"><i>${p.t}</i></p>` : `<p>${p.l ? `<b class="pl">${p.l}</b> ` : ''}${p.t}</p>`).join('')}</div>
+      <div class="rd-q"><div class="cdi" id="cdi">${cdiTokens(P.html)}</div></div></div>
+    <nav class="qbar" id="qbar" aria-label="Passages and questions"></nav>`;
+  const tab = q => { $('rd').classList.toggle('show-q', q); $('tP').classList.toggle('on', !q); $('tQ').classList.toggle('on', q); };
+  $('tP').onclick = () => tab(false); $('tQ').onclick = () => tab(true); tab(showQ);
+  bindCdi(); drawBar(); startClock();
+}
 function drawBar(){
   const has = q => String(S.answers[q] || '').trim() !== '';
   $('qbar').innerHTML = T.parts.map((p, i) => {
     const qs = range(p.qs[0], p.qs[1]), done = qs.filter(has).length;
-    return `<div class="pt ${i === CUR ? 'on' : ''}" data-part="${i}" role="button" tabindex="0"><b>Part ${i + 1}</b><i>${done} of ${qs.length}</i>
+    return `<div class="pt ${i === CUR ? 'on' : ''}" data-part="${i}" role="button" tabindex="0"><b>${T.kind === 'reading' ? (T.parts.length > 1 ? 'Passage ' + (i + 1) : 'Questions') : 'Part ' + (i + 1)}</b><i>${done} of ${qs.length}</i>
       <span class="pills">${qs.map(q => `<span class="pill ${has(q) ? 'ans' : ''}" data-go="${q}">${q}</span>`).join('')}</span></div>`;
   }).join('') + `<span class="sp"></span><button class="btn red" id="sub">Submit</button>`;
   document.querySelectorAll('.qbar .pt').forEach(el => el.onclick = e => {
     const go = e.target.dataset.go; const i = +el.dataset.part;
-    if(i !== CUR){ CUR = i; viewCdi(); }
-    if(go){ const t = document.querySelector(`#cdi [data-q="${go}"], #cdi [data-qs*="${go}"]`); if(t){ t.scrollIntoView({ block: 'center' }); t.focus(); } }
+    if(i !== CUR){ CUR = i; T.kind === 'reading' ? viewReading() : viewCdi(); }
+    if(go){ if($('rd')){ $('rd').classList.add('show-q'); $('tQ') && $('tQ').click(); } const t = document.querySelector(`#cdi [data-q="${go}"], #cdi [data-qs*="${go}"]`); if(t){ t.scrollIntoView({ block: 'center' }); t.focus(); } }
   });
   $('sub').onclick = async () => {
     const empty = T.of - filled();
@@ -341,6 +370,7 @@ function reattachPlayer(){
 }
 function viewTest(){
   if(T.parts && T.kind === 'listening') return viewCdi();
+  if(T.parts && T.passages) return viewReading();
   const L = T.kind === 'listening';
   $('app').innerHTML = `
     ${L ? `<div class="player" id="pl"><button class="btn red" id="pp">&#9654; Play</button><div class="pbar"><i id="pb"></i></div><span class="pt" id="ptm">0:00</span>
@@ -364,6 +394,7 @@ function viewTest(){
   if(L) setupPlayer(); else startClock();
 }
 function startClock(){
+  clearInterval(tick);
   const end = S.startedAt + T.minutes * 60000;
   const step = () => {
     const left = Math.round((end - Date.now()) / 1000);
