@@ -63,6 +63,38 @@ tr.no td.you{color:var(--bad)}
 .msg.ok{background:var(--okbg);border-color:#b9e0c3}
 audio{width:100%;margin:6px 0 12px}
 .reviewpl{position:sticky;top:62px;z-index:10;background:var(--bg);padding:6px 0}
+
+/* ---------- CDI layout (questions as text) ---------- */
+.cdi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 26px 30px;max-width:1000px;margin:0 auto 110px}
+.cdi .phead{background:var(--bg);border-radius:8px;padding:10px 14px;margin:-6px 0 16px}
+.cdi .phead b{font-size:17px}.cdi .phead span{display:block;color:var(--ink2);font-size:14px}
+.cdi h3{font-size:16px;margin:22px 0 4px}.cdi .ins{font-style:italic;margin:0 0 10px}.cdi .ins em{font-style:normal;font-weight:800}
+.cdi h4{text-align:center;font-size:18px;margin:14px 0 10px}
+.cdi .notes{border-left:4px solid var(--ink);background:#fafafa;padding:12px 16px;line-height:2.2}
+.cdi .notes p{margin:0}.cdi .notes .hd{font-weight:800;margin-top:8px;line-height:1.6}
+.cdi input.gap{display:inline-block;width:150px;max-width:60vw;padding:3px 8px;border:1px solid #9aa0aa;border-radius:4px;font-size:15px;line-height:1.4;vertical-align:baseline;text-align:center}
+.cdi input.gap::placeholder{color:#1d4ed8;font-weight:800;opacity:1}
+.cdi input.gap:focus,.cdi select.drop:focus{outline:2px solid #1d4ed8;border-color:#1d4ed8}
+.cdi select.drop{padding:4px 8px;border:1px solid #9aa0aa;border-radius:4px;font-size:15px;min-width:70px;font-weight:800}
+.cdi .mq{margin:14px 0;display:grid;grid-template-columns:34px 1fr;gap:4px 8px}
+.cdi .mq .qn{font-weight:800}.cdi .mq .qt{margin-bottom:4px}
+.cdi .mq label{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:6px;cursor:pointer;grid-column:2}
+.cdi .mq label:hover{background:var(--bg)}.cdi .mq label.on{background:#e8efff}
+.cdi .mq input{margin-top:5px;width:16px;height:16px;accent-color:#1d4ed8}
+.cdi .box{border:1px solid var(--line);border-radius:8px;padding:10px 16px;display:inline-block;margin:6px 0 12px;min-width:280px}
+.cdi .box b.t{display:block;margin-bottom:4px}.cdi .box div{padding:2px 0}
+.cdi table.it{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:15px}.cdi table.it th,.cdi table.it td{border:1px solid #c9ccd3;padding:8px 10px;text-align:left;vertical-align:middle}.cdi table.it th{background:var(--bg)}
+.cdi .mrow{display:flex;align-items:center;gap:12px;margin:8px 0}.cdi .mrow .qn{font-weight:800;width:26px}
+.qbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:25;padding:8px 12px;display:flex;gap:8px;align-items:center;overflow-x:auto}
+.qbar .pt{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap}
+.qbar .pt.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.qbar .pt b{font-size:14px}.qbar .pt i{font-style:normal;font-size:12px;color:var(--ink2)}
+.qbar .pills{display:none;gap:3px}.qbar .pt.on .pills{display:flex}
+.qbar .pill{width:26px;height:26px;border-radius:4px;border:1px solid #c9ccd3;font-size:12px;font-weight:700;display:grid;place-items:center;background:#fff;cursor:pointer}
+.qbar .pill.ans{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qbar .sp{margin-left:auto}
+.cdi-wrap .player{position:sticky;top:62px;z-index:15;margin-bottom:12px}
+@media (max-width:900px){.qbar .pt i{display:none}.qbar .pt{padding:6px 9px}.qbar{gap:5px}.cdi-wrap .player{top:56px;padding:8px 10px}.cdi-wrap .player .note{display:none}.cdi{padding:16px 14px 24px}.cdi .mq{grid-template-columns:28px 1fr}.qbar .pills{display:none!important}}
 @media (max-width:900px){
   .work{grid-template-columns:1fr}
   .sheet{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:62vh;border-radius:14px 14px 0 0;z-index:30;box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .2s}
@@ -231,7 +263,84 @@ function sheetHtml(){
   return h;
 }
 function filled(){ return Object.keys(T.key).filter(q => String(S.answers[q] || '').trim()).length; }
+
+/* ---------- CDI rendering ---------- */
+function partOf(q){ return (T.parts || []).findIndex(p => p.qs[0] <= q && q <= p.qs[1]); }
+function cdiTokens(html){
+  return html
+    .replace(/\[\[g:(\d+)\]\]/g, (m, q) => `<input class="gap" data-q="${q}" placeholder="${q}" aria-label="Question ${q}" autocomplete="off" autocapitalize="off" spellcheck="false">`)
+    .replace(/\[\[d:(\d+):([A-Z])-([A-Z])\]\]/g, (m, q, a, b) => { let o = '<option value=""></option>'; for(let c = a.charCodeAt(0); c <= b.charCodeAt(0); c++) o += `<option>${String.fromCharCode(c)}</option>`; return `<span class="mrow-sel"><select class="drop" data-q="${q}" aria-label="Question ${q}">${o}</select></span>`; })
+    .replace(/\[\[mcq:([\d-]+)\]\]/g, (m, id) => {
+      const d = T.mcq[id], L = 'ABCDEFGHIJ';
+      const qs = id.split('-').map(Number), multi = qs.length > 1;
+      const list = multi ? range(qs[0], qs[1]) : qs;
+      return `<div class="mq" data-mq="${id}"><span class="qn">${multi ? qs[0] + '–' + qs[1] : qs[0]}</span><div class="qt">${d.q}</div>` +
+        d.o.map((t, i) => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="mq${id}" value="${L[i]}" data-qs="${list.join(',')}"><span><b>${L[i]}</b>&nbsp; ${t}</span></label>`).join('') + '</div>';
+    });
+}
+function range(a, b){ const r = []; for(let i = a; i <= b; i++) r.push(i); return r; }
+let CUR = 0;
+function viewCdi(){
+  const P = T.parts[CUR];
+  $('app').innerHTML = `<div class="cdi-wrap">
+    <div class="player" id="pl"><button class="btn red" id="pp">&#9654; Play</button><div class="pbar"><i id="pb"></i></div><span class="pt" id="ptm">0:00</span>
+      <p class="note" id="pn">Press Play when you are ready. The audio plays once.</p></div>
+    <div class="cdi" id="cdi"><div class="phead"><b>Part ${CUR + 1}</b><span>Listen and answer questions ${P.qs[0]}–${P.qs[1]}.</span></div>${cdiTokens(P.html)}</div></div>
+    <nav class="qbar" id="qbar" aria-label="Parts and questions"></nav>`;
+  scrollTo(0, 0);
+  bindCdi(); drawBar();
+  if(!AUD) setupPlayer(); else reattachPlayer();
+}
+function drawBar(){
+  const has = q => String(S.answers[q] || '').trim() !== '';
+  $('qbar').innerHTML = T.parts.map((p, i) => {
+    const qs = range(p.qs[0], p.qs[1]), done = qs.filter(has).length;
+    return `<div class="pt ${i === CUR ? 'on' : ''}" data-part="${i}" role="button" tabindex="0"><b>Part ${i + 1}</b><i>${done} of ${qs.length}</i>
+      <span class="pills">${qs.map(q => `<span class="pill ${has(q) ? 'ans' : ''}" data-go="${q}">${q}</span>`).join('')}</span></div>`;
+  }).join('') + `<span class="sp"></span><button class="btn red" id="sub">Submit</button>`;
+  document.querySelectorAll('.qbar .pt').forEach(el => el.onclick = e => {
+    const go = e.target.dataset.go; const i = +el.dataset.part;
+    if(i !== CUR){ CUR = i; viewCdi(); }
+    if(go){ const t = document.querySelector(`#cdi [data-q="${go}"], #cdi [data-qs*="${go}"]`); if(t){ t.scrollIntoView({ block: 'center' }); t.focus(); } }
+  });
+  $('sub').onclick = async () => {
+    const empty = T.of - filled();
+    if(!(await ask(empty ? `You have ${empty} empty answer${empty > 1 ? 's' : ''}. Submit anyway?` : 'Submit your answers?', 'Submit'))) return;
+    submit();
+  };
+}
+function bindCdi(){
+  document.querySelectorAll('#cdi [data-q]').forEach(el => {
+    el.value = S.answers[el.dataset.q] || '';
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { S.answers[el.dataset.q] = el.value; save(); drawBar(); });
+  });
+  document.querySelectorAll('#cdi .mq').forEach(box => {
+    const inputs = [...box.querySelectorAll('input')];
+    const qs = inputs[0].dataset.qs.split(',');
+    const multi = inputs[0].type === 'checkbox';
+    const cur = qs.map(q => S.answers[q]).filter(Boolean);
+    inputs.forEach(i => { i.checked = cur.includes(i.value); i.closest('label').classList.toggle('on', i.checked); });
+    inputs.forEach(i => i.addEventListener('change', () => {
+      let picked = inputs.filter(x => x.checked).map(x => x.value);
+      if(multi && picked.length > qs.length){ i.checked = false; picked = inputs.filter(x => x.checked).map(x => x.value); }
+      picked.sort();
+      qs.forEach((q, k) => S.answers[q] = picked[k] || '');
+      inputs.forEach(x => x.closest('label').classList.toggle('on', x.checked));
+      save(); drawBar();
+    }));
+  });
+}
+function reattachPlayer(){
+  const pp = $('pp'), pn = $('pn');
+  const sync = () => { if(!$('pb')) return; $('pb').style.width = (AUD.duration ? AUD.currentTime / AUD.duration * 100 : 0) + '%'; $('ptm').textContent = mmss(AUD.currentTime) + (AUD.duration ? ' / ' + mmss(AUD.duration) : ''); };
+  sync(); AUD.ontimeupdate = sync;
+  if(S.audioEnded){ pp.disabled = true; pp.textContent = 'Finished'; pn.textContent = 'The audio has finished. Check your answers, then press Submit.'; return; }
+  pp.innerHTML = AUD.paused ? '&#9654; Continue' : '&#10074;&#10074; Pause';
+  pn.textContent = AUD.paused ? 'Paused.' : "Listening… Don't pause in the real exam.";
+  pp.onclick = () => { if(AUD.paused){ AUD.play(); pp.innerHTML = '&#10074;&#10074; Pause'; pn.textContent = "Listening… Don't pause in the real exam."; } else { AUD.pause(); save(); pp.innerHTML = '&#9654; Continue'; } };
+}
 function viewTest(){
+  if(T.parts && T.kind === 'listening') return viewCdi();
   const L = T.kind === 'listening';
   $('app').innerHTML = `
     ${L ? `<div class="player" id="pl"><button class="btn red" id="pp">&#9654; Play</button><div class="pbar"><i id="pb"></i></div><span class="pt" id="ptm">0:00</span>
@@ -268,19 +377,18 @@ async function setupPlayer(){
   if(S.audioEnded){ pp.disabled = true; pp.textContent = 'Finished'; pn.textContent = 'The audio has finished. Check your answers, then press Submit.'; $('pb').style.width = '100%'; return; }
   pp.disabled = true; pp.textContent = 'Loading…';
   try{ await loadAudio(); }catch(e){ pp.textContent = 'Retry'; pp.disabled = false; pn.textContent = "The audio didn't load. Check your internet, then press Retry."; pp.onclick = () => setupPlayer(); return; }
+  if(AUD){ reattachPlayer(); return; }
   AUD = new Audio(AUDURL); AUD.preload = 'auto';
   AUD.addEventListener('loadedmetadata', () => { if(S.audioAt) AUD.currentTime = S.audioAt; });
   AUD.addEventListener('timeupdate', () => {
+    if(!$('pb')) return;
     $('pb').style.width = (AUD.duration ? AUD.currentTime / AUD.duration * 100 : 0) + '%';
     $('ptm').textContent = mmss(AUD.currentTime) + (AUD.duration ? ' / ' + mmss(AUD.duration) : '');
     S.audioAt = AUD.currentTime; if(Math.floor(AUD.currentTime) % 5 === 0) store(KEY, S);
   });
-  AUD.addEventListener('ended', () => { S.audioEnded = true; save(); pp.disabled = true; pp.textContent = 'Finished'; pn.textContent = 'The audio has finished. Check your spelling, then press Submit.'; });
+  AUD.addEventListener('ended', () => { S.audioEnded = true; save(); if($('pp')){ $('pp').disabled = true; $('pp').textContent = 'Finished'; $('pn').textContent = 'The audio has finished. Check your spelling, then press Submit.'; } });
   pp.disabled = false; pp.innerHTML = S.audioAt ? '&#9654; Continue' : '&#9654; Play';
-  pp.onclick = () => {
-    if(AUD.paused){ AUD.play(); pp.innerHTML = '&#10074;&#10074; Pause'; pn.textContent = "Listening… Don't pause in the real exam."; }
-    else { AUD.pause(); save(); pp.innerHTML = '&#9654; Continue'; }
-  };
+  reattachPlayer();
 }
 function submit(auto){
   if(AUD){ AUD.pause(); }
