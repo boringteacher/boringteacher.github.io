@@ -368,7 +368,46 @@ function reattachPlayer(){
   pn.textContent = AUD.paused ? 'Paused.' : "Listening… Don't pause in the real exam.";
   pp.onclick = () => { if(AUD.paused){ AUD.play(); pp.innerHTML = '&#10074;&#10074; Pause'; pn.textContent = "Listening… Don't pause in the real exam."; } else { AUD.pause(); save(); pp.innerHTML = '&#9654; Continue'; } };
 }
+
+/* ---------- the real mock CDI app (same as the full mock tests) ---------- */
+let TPL = null;
+function nameNo(){ const n = (CRED ? CRED.name : 'guest'); let h = 7; for(const c of n) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; }
+async function launchMock(){
+  $('app').innerHTML = '<div class="card narrow"><h2>Opening the test…</h2><p class="sub">Loading the questions and the audio. This can take a few seconds.</p></div>';
+  try{
+    if(!TPL) TPL = await (await fetch('cdi-listening.html?v=' + Date.now().toString(36).slice(0, -4))).text();
+    await loadAudio();
+  }catch(e){
+    $('app').innerHTML = '<div class="card narrow"><h2>The test didn\'t load</h2><p class="sub">Check your internet connection, then try again.</p><p><button class="btn red" onclick="launchMock()">Try again</button></p></div>';
+    return;
+  }
+  const html = TPL.replace('/*__DATA__*/', () => T.mock.data)
+    .replace('/*__SECTIONS__*/', () => T.mock.sections)
+    .replace('const STORAGE_KEY="__SKEY__"', () => 'const STORAGE_KEY="cdi_pr_' + TID.replace(/[^A-Za-z0-9]/g, '') + '_' + nameNo() + '"')
+    .split('src="listening.mp3"').join('src="' + AUDURL + '"');
+  let host = $('mockHost'); if(host) host.remove();
+  host = document.createElement('div'); host.id = 'mockHost';
+  host.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#fff';
+  const fr = document.createElement('iframe');
+  fr.setAttribute('allow', 'autoplay; fullscreen'); fr.title = T.title;
+  fr.style.cssText = 'border:0;width:100%;height:100%;display:block';
+  host.appendChild(fr); document.body.appendChild(host);
+  const d = fr.contentDocument; d.open(); d.write(html); d.close();
+  const w = fr.contentWindow; let tries = 0;
+  const t = setInterval(() => {
+    tries++;
+    if(fr.contentDocument && fr.contentDocument.readyState === 'complete' && typeof w.__mockStart === 'function'){
+      clearInterval(t); setTimeout(() => w.__mockStart(CRED ? CRED.name : 'Student'), 120);
+    } else if(tries > 200){ clearInterval(t); }
+  }, 50);
+}
+window.__mockDone = function(k, res){
+  (res && res.detail || []).forEach(x => { S.answers[x.id] = x.ua || ''; });
+  const host = $('mockHost'); if(host) host.remove();
+  save(); submit();
+};
 function viewTest(){
+  if(T.mock && T.kind === 'listening') return launchMock();
   if(T.parts && T.kind === 'listening') return viewCdi();
   if(T.parts && T.passages) return viewReading();
   const L = T.kind === 'listening';
