@@ -914,7 +914,20 @@ const BT_QUEUE = 'bt_outbox';
 const AUDIO_PARTS = ["audio-1.bin", "audio-2.bin", "audio-3.bin", "audio-4.bin"];
 let AUDIO_URL = null, audioP = null;
 function loadAudio(){
-  if(!audioP) audioP = Promise.all(AUDIO_PARTS.map(u => fetch(u).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })))
+  /* every part must have its exact size: a wrong or half-loaded part is fetched again, never played */
+  const SIZES = [2903019, 2903019, 2903019, 2903016];
+  const part = async i => {
+    for(let n = 0; n < 5; n++){
+      try{
+        const r = await fetch(AUDIO_PARTS[i] + '?v=1' + (n ? "-" + Date.now() : ""), n ? { cache: 'reload' } : {});
+        const b = r.ok ? await r.arrayBuffer() : null;
+        if(b && b.byteLength === SIZES[i]) return b;
+      }catch(e){}
+      await new Promise(ok => setTimeout(ok, 800 * (n + 1)));
+    }
+    throw new Error('audio part ' + (i + 1));
+  };
+  if(!audioP) audioP = Promise.all(AUDIO_PARTS.map((u, i) => part(i)))
     .then(bs => (AUDIO_URL = URL.createObjectURL(new Blob(bs, { type: 'audio/mpeg' }))))
     .catch(e => { audioP = null; throw e; });
   return audioP;
