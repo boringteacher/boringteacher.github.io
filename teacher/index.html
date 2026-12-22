@@ -32,6 +32,7 @@ table.g th,table.g td{border-bottom:1px solid var(--line);padding:8px 8px;text-a
 table.g th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);background:#fafafb}
 table.g tr.click{cursor:pointer}table.g tr.click:hover td{background:#fafafb}
 .c{font-weight:800;border-radius:6px;padding:3px 8px;display:inline-block;font-size:12.5px;white-space:nowrap}
+.rs{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:30px;min-height:30px;margin-left:5px;font-size:16px;line-height:1;cursor:pointer;color:inherit}.rs:hover{background:var(--warnbg)}
 .c.y{background:var(--okbg);color:var(--ok)}.c.n{background:#f1f2f4;color:#9aa0aa}.c.w{background:var(--warnbg);color:var(--warn)}
 .muted{color:var(--ink2)}.hidden{display:none!important}
 .login{max-width:380px;margin:60px auto}
@@ -144,20 +145,27 @@ function isDone(s, t){
   if(t.data && t.data.mock){ const r = testRes(s, t); if(r) return { done: true, auto: true, r }; }
   return null;
 }
-function wrongOf(p){ try{ const a = JSON.parse(p.answer || '{}'); return (a.b !== undefined && a.b !== '' ? 'Band ' + a.b + '. ' : '') + (a.w && a.w.length ? 'Wrong: ' + a.w.join(', ') : 'All correct'); }catch(e){ return ''; } }
+function wrongOf(p){ try{ const a = JSON.parse(p.answer || '{}'); return (a.b !== undefined && a.b !== '' ? 'Band ' + a.b + '. ' : '') + (a.w && a.w.length ? 'Wrong: ' + a.w.join(', ') : 'All correct') + (a.m !== undefined ? '. Time: ' + a.m + ' min' : '') + (a.rs ? '. Restarted ' + a.rs + ' time' + (a.rs > 1 ? 's' : '') : ''); }catch(e){ return ''; } }
 function testRes(s, t){
   const need = t.data.need || '';
   return D.results.filter(r => r.name === s.name && r.mock === t.data.mock && (need === 'listening' ? r.lb !== '' : need === 'reading' ? r.r !== '' : r.stage && r.stage !== 'listening')).pop() || null;
 }
 function cell(s, t){
   const p = isDone(s, t);
-  if(!p) return '<span class="c n">–</span>';
+  if(!p){ const q = (D.taskOf[s.name] || {})[t.id], m = q && /^RESET:\d+:(.*)$/.exec(q.answer || ''); return m ? `<span class="c w" title="You gave a new try. Old score: ${esc(m[1] || 'none')}">new try</span>` : '<span class="c n">–</span>'; }
   if(p.r && t.data.need === 'listening') return `<span class="c y">${esc(p.r.l)}/40</span>`;
   if(p.r && t.data.need === 'reading') return `<span class="c y">${esc(p.r.r)}${t.data.of ? '/' + esc(t.data.of) : '/40'}</span>`;
-  if((t.kind === 'listening' || t.kind === 'reading') && p.score) return `<span class="c y" title="${esc(wrongOf(p))}">${esc(p.score)}</span>`;
+  if((t.kind === 'listening' || t.kind === 'reading') && p.score) return `<span class="c y" title="${esc(wrongOf(p))}">${esc(p.score)}</span><button class="rs" type="button" title="Give a new try" aria-label="Give ${esc(s.name)} a new try for ${esc(t.title)}" onclick="event.stopPropagation();resetTask(${esc(JSON.stringify(s.name))},'${esc(t.id)}')">&#8635;</button>`;
   if(t.kind === 'vocab') return `<span class="c y">${esc(p.score || '✓')}</span>`;
   if(t.kind === 'writing') return p.band ? `<span class="c y">${esc(p.band)}</span>` : `<span class="c w">to mark</span>`;
   return '<span class="c y">✓</span>';
+}
+async function resetTask(name, id){
+  const p = (D.taskOf[name] || {})[id] || {}, t = promptOf(id) || {};
+  if(!(await ask('Give ' + name + ' a new try for "' + (t.title || id) + '"? The score ' + (p.score || '') + ' is removed, and the next try counts as the first one.', 'Give a new try'))) return;
+  let r; try{ r = await call('resetTask', { name, id }); }catch(e){ r = { msg: 'No connection. Try again.' }; }
+  if(!r.ok) return toast(r.msg || 'Not reset');
+  toast('New try given'); const v = VIEW, st = STATE; await loadData(true); VIEW = v; STATE = st; render();
 }
 function fmt(s){ const d = new Date(s + 'T12:00:00'); return d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }); }
 
@@ -176,7 +184,7 @@ function vToday(){
     <p style="margin:12px 0"><span class="stat"><b>${full} / ${studs.length}</b><span class="muted">did everything</span></span>
       ${tasks.map(t => `<span class="stat"><b>${studs.filter(s => isDone(s, t)).length}</b><span class="muted">${esc(KIND[t.kind])}</span></span>`).join('')}</p>
     <div style="overflow-x:auto"><table class="g"><tr><th>Student</th>${tasks.map(t => `<th>${t.time ? esc(t.time) + '<br>' : ''}${esc(t.title)}</th>`).join('')}<th>Days fully done</th></tr>
-    ${studs.map(s => `<tr class="click" onclick="openProfile('${esc(s.name).replace(/'/g, "\\'")}')"><td><b>${esc(s.name)}</b></td>${tasks.map(t => `<td>${cell(s, t)}</td>`).join('')}
+    ${studs.map(s => `<tr class="click" onclick="openProfile(${esc(JSON.stringify(s.name))})"><td><b>${esc(s.name)}</b></td>${tasks.map(t => `<td>${cell(s, t)}</td>`).join('')}
       <td>${D.schedule.filter(x => x.day <= Math.min(D.today, 25) && x.tasks.filter(t => forGroup(t, s.group) && real(t)).length && x.tasks.filter(t => forGroup(t, s.group) && real(t)).every(t => isDone(s, t))).length} / ${Math.max(0, Math.min(D.today, 25))}</td></tr>`).join('')}
     </table></div>${tasks.length ? '' : '<p class="muted">No tasks on this day for this group.</p>'}</div>`;
 }
@@ -232,7 +240,7 @@ function vStudents(){
     <div style="overflow-x:auto"><table class="g"><tr><th>Name</th><th>Group</th><th>PIN</th><th>Tasks done</th><th>Best L+R</th><th>Active</th></tr>
     ${D.students.map(s => { const all = D.schedule.filter(x => x.day <= today).flatMap(x => x.tasks.filter(t => forGroup(t, s.group) && real(t)));
       const best = Math.max(0, ...D.results.filter(r => r.name === s.name && r.lr !== '').map(r => Number(r.lr) || 0));
-      return `<tr class="click" onclick="openProfile('${esc(s.name).replace(/'/g, "\\'")}')"><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td>${esc(s.pin)}</td>
+      return `<tr class="click" onclick="openProfile(${esc(JSON.stringify(s.name))})"><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td>${esc(s.pin)}</td>
       <td>${all.filter(t => isDone(s, t)).length} / ${all.length}</td><td>${best ? best.toFixed(1) : '–'}</td><td>${s.active ? 'yes' : '<span class="c n">no</span>'}</td></tr>`; }).join('')}</table></div></div>
     <div class="card"><h2>Add a student</h2><div class="row">
       <input id="nsName" placeholder="First name Surname" style="min-width:220px"><input id="nsGroup" placeholder="Group, e.g. IELTS 1" list="grpList">
@@ -281,7 +289,7 @@ function vResults(){
     <select onchange="STATE.group=this.value;render()"><option value="">All groups</option>${D.groups.map(x => `<option ${x === g ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
     <span class="muted">${rows.length} attempts</span></div>
     <div style="overflow-x:auto"><table class="g"><tr><th>Student</th><th>Group</th><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Stage</th></tr>
-    ${rows.map(r => `<tr class="click" onclick="openProfile('${esc(r.name).replace(/'/g, "\\'")}')"><td><b>${esc(r.name)}</b></td><td>${esc(r.group)}</td><td>${esc(r.mock)}</td>
+    ${rows.map(r => `<tr class="click" onclick="openProfile(${esc(JSON.stringify(r.name))})"><td><b>${esc(r.name)}</b></td><td>${esc(r.group)}</td><td>${esc(r.mock)}</td>
       <td>${esc(r.lb || '–')} <span class="muted">${esc(r.l)}</span></td><td>${esc(r.rb || '–')} <span class="muted">${esc(r.r)}</span></td><td><b>${esc(r.lr || '–')}</b></td>
       <td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.stage)}</td></tr>`).join('')}</table></div></div>`;
 }
