@@ -89,7 +89,7 @@ const STD = d => [
   { kind:'speaking', time:'11:00–12:00', title:'English content / speaking', details:'', data:{} },
   { kind:'break', time:'12:00–13:00', title:'Break / lunch', details:'', data:{} },
   { kind:'reading', time:'13:00–14:30', title:'Reading + proof', details:'Do the test. For every answer, find the proof in the passage.', data:{ test: 'R' + String(d).padStart(3, '0') } },
-  { kind:'reading', time:'14:30–15:00', title:'Passage 3', details:'One passage, 20 minutes.', data:{ test: 'V13-' + String(d < 24 ? d : 25).padStart(2, '0') } },
+  { kind:'reading', time:'14:30–15:00', title:'Passage 3', details:'One passage, ' + (d <= 5 ? 30 : d <= 9 ? 29 : d <= 13 ? 28 : d <= 17 ? 27 : d <= 21 ? 26 : 25) + ' minutes.', data:{ test: 'V13-' + String(d < 24 ? d : 25).padStart(2, '0') } },
   { kind:'writing', time:'15:00–17:00', title: d % 2 ? 'Writing Task 1' : 'Writing Task 2', details:'', data:{ task: d % 2 ? 'Task 1' : 'Task 2', prompt:'', min: d % 2 ? 150 : 250 } }
 ].map(t => Object.assign({ id:'', link:'', groups:'IELTS 3' }, t));
 const SS = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
