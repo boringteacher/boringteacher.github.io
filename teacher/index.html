@@ -336,7 +336,7 @@ function E(i){ return STATE.edit.tasks[i]; }
 function setWords(i, txt){
   E(i).data.words = txt.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ w: a[0], p: a[1] || '', uz: a[2] || '', ex: a[3] || '' }));
 }
-function setTest(i, m){ E(i).data.mock = m; const p = { 'Full Mock Test 06.11.2026':'/mock-06-11/', 'Full Mock Test 15.12.2026':'/mock-15-12/', 'Full Mock Test 16.10.2026':'/mock-16-10/' }[m]; if(p) E(i).link = p; if(m) E(i).title = 'Test: ' + m; render(); }
+function setTest(i, m){ E(i).data.mock = m; const p = { 'Full Mock Test 06.11.2026':'/mock-06-11/', 'Full Mock Test 15.12.2026':'/mock-15-12/', 'Full Mock Test 16.10.2026':'/mock-16-10/', 'Full Mock Test 22.12.2026':'/mock-22-12/' }[m]; if(p) E(i).link = p; if(m) E(i).title = 'Test: ' + m; render(); }
 function setTable(i, txt){ const L = txt.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a.join('')); E(i).data.table.cols = L[0] || []; E(i).data.table.rows = L.slice(1); }
 function addTask(){
   const k = $('newKind').value;
