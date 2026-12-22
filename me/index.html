@@ -241,7 +241,10 @@ function openDay(n){
   $('view').innerHTML = `<button class="back" onclick="go('plan')">&larr; All days</button>
     <div class="card"><h2>Day ${n}</h2><p class="sub">${fmtDate(x.date)}</p>${byTime(x.tasks).map(k => taskRow(k)).join('') || '<p class="muted">No tasks.</p>'}</div>`;
 }
-function findTask(id){ for(const x of ME.days) for(const k of x.tasks) if(k.id === id) return { t: k, day: x }; return null; }
+function p3text(k){ // Passage 3 time: same steps as /practice/ (30 minutes at first, down to 25)
+  const m = /^V13-(\d+)$/.exec(k.data && k.data.test || ''); if(!m) return k;
+  const d = +m[1]; k.details = String(k.details || '').replace('20 minutes', (d <= 5 ? 30 : d <= 9 ? 29 : d <= 13 ? 28 : d <= 17 ? 27 : d <= 21 ? 26 : 25) + ' minutes'); return k; }
+function findTask(id){ for(const x of ME.days) for(const k of x.tasks) if(k.id === id) return { t: p3text(k), day: x }; return null; }
 function openTask(id){ OPEN = id; render(); window.scrollTo(0, 0); }
 function backBtn(){ return `<button class="back" onclick="OPEN=null;render()">&larr; Back</button>`; }
 function renderTask(id){
