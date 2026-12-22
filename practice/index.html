@@ -119,6 +119,16 @@ audio{width:100%;margin:6px 0 12px}
   .sheet{padding-bottom:80px}
   table.rv .hide-s{display:none}
 }
+
+.qflag{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 0 0 4px;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:#8a8f98;cursor:pointer;vertical-align:middle;flex:0 0 auto;user-select:none;-webkit-user-select:none}
+.qflag path{fill:none}.qflag:hover{background:#eee;color:#333}
+.qflag.on{color:#de1b39;border-color:#de1b39;background:#fff}.qflag.on path{fill:#de1b39}
+mark.hlt{background:#ffe066;color:inherit;border-radius:2px;cursor:pointer}
+.qbar .pill{position:relative}.qbar .pill.flag::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);border:1px solid #fff}
+.cdi .stmt{grid-template-columns:34px 1fr auto auto}.cdi .mq .qflag{grid-column:1;grid-row:2;align-self:start;margin:2px 0 0}
+#hlpop{position:fixed;z-index:60;display:none;background:#fff;border:1px solid #737373;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.2);overflow:hidden}
+#hlpop button{border:0;background:#fff;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer}#hlpop button:hover{background:#f0f0f0}#hlpop button+button{border-left:1px solid var(--line)}
+@media (max-width:900px){.cdi .stmt{grid-template-columns:28px 1fr auto}.cdi .stmt .qflag{grid-column:3}}
 </style>
 </head>
 <body>
@@ -318,14 +328,82 @@ function viewReading(){
     <nav class="qbar" id="qbar" aria-label="Passages and questions"></nav>`;
   const tab = q => { $('rd').classList.toggle('show-q', q); $('tP').classList.toggle('on', !q); $('tQ').classList.toggle('on', q); };
   $('tP').onclick = () => tab(false); $('tQ').onclick = () => tab(true); tab(showQ);
-  bindCdi(); drawBar(); startClock();
+  bindCdi(); paintHl(); addFlags(); drawBar(); startClock();
 }
+/* ---------- highlighting and flags ---------- */
+const HLSEL = 'select, input, button, option, .qflag';
+function addFlags(){
+  S.flags = S.flags || {};
+  const put = (after, qs) => {
+    const b = document.createElement('button'), on = () => !!S.flags[qs[0]];
+    b.type = 'button'; b.className = 'qflag'; b.title = 'Flag question ' + qs.join('–') + ' to check later'; b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 1v14M3 2h9l-2 3 2 3H3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    const show = () => { b.classList.toggle('on', on()); b.setAttribute('aria-pressed', on()); };
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); const v = !on(); qs.forEach(q => v ? S.flags[q] = 1 : delete S.flags[q]); show(); save(); drawBar(); };
+    show(); after.after(b);
+  };
+  document.querySelectorAll('#cdi [data-q]').forEach(el => put(el, [el.dataset.q]));
+  document.querySelectorAll('#cdi .mq').forEach(m => put(m.querySelector('.qn'), m.querySelector('input').dataset.qs.split(',')));
+}
+function hlRoots(){ return [['p' + CUR, $('rdp')], ['q' + CUR, $('cdi')]].filter(r => r[1]); }
+function hlNodes(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(HLSEL) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const out = []; let n, at = 0; while(n = w.nextNode()){ out.push({ n, at, len: n.nodeValue.length }); at += n.nodeValue.length; } return out;
+}
+function paintHl(){
+  S.hl = S.hl || {};
+  hlRoots().forEach(([k, root]) => {
+    root.querySelectorAll('mark.hlt').forEach(m => m.replaceWith(...m.childNodes)); root.normalize();
+    (S.hl[k] || []).forEach(([a, b]) => hlNodes(root).forEach(x => {
+      const s = Math.max(a, x.at) - x.at, e = Math.min(b, x.at + x.len) - x.at; if(e <= s || !x.n.nodeValue.slice(s, e).trim()) return;
+      let t = s ? x.n.splitText(s) : x.n; if(t.nodeValue.length > e - s) t.splitText(e - s);
+      const m = document.createElement('mark'); m.className = 'hlt'; t.replaceWith(m); m.append(t);
+    }));
+  });
+}
+function hlSel(){
+  const s = getSelection(); if(!s.rangeCount || s.isCollapsed) return null;
+  const r = s.getRangeAt(0);
+  for(const [k, root] of hlRoots()){
+    if(!root.contains(s.anchorNode) && !root.contains(s.focusNode)) continue;
+    let a = -1, b = -1;
+    hlNodes(root).forEach(x => { if(!r.intersectsNode(x.n)) return;
+      const f = x.at + (x.n === r.startContainer ? r.startOffset : 0), t = x.at + (x.n === r.endContainer ? r.endOffset : x.len);
+      if(t > f){ if(a < 0) a = f; b = t; } });
+    if(b > a && a >= 0) return { k, a, b, rect: r.getBoundingClientRect() };
+  }
+  return null;
+}
+function hlSet(h, on){
+  let list = (S.hl[h.k] || []).slice();
+  if(on){ let a = h.a, b = h.b; list = list.filter(x => { if(x[1] < a || x[0] > b) return true; a = Math.min(a, x[0]); b = Math.max(b, x[1]); return false; }); list.push([a, b]); }
+  else list = list.flatMap(x => x[1] <= h.a || x[0] >= h.b ? [x] : [[x[0], h.a], [h.b, x[1]]].filter(y => y[1] > y[0]));
+  S.hl[h.k] = list.sort((x, y) => x[0] - y[0]); save(); getSelection().removeAllRanges(); paintHl(); hlHide();
+}
+function hlHide(){ const p = $('hlpop'); if(p) p.style.display = 'none'; }
+function hlShow(h){
+  let p = $('hlpop'); if(!p){ p = document.createElement('div'); p.id = 'hlpop'; document.body.append(p); p.addEventListener('pointerdown', e => e.preventDefault()); p.addEventListener('mousedown', e => e.preventDefault()); }
+  const over = (S.hl[h.k] || []).some(x => x[0] < h.b && x[1] > h.a), full = (S.hl[h.k] || []).some(x => x[0] <= h.a && x[1] >= h.b);
+  p.innerHTML = (full ? '' : '<button type="button" data-a="1">Highlight</button>') + (over ? '<button type="button" data-a="0">Clear</button>' : '');
+  p.querySelectorAll('button').forEach(b => b.onclick = () => hlSet(h, b.dataset.a === '1'));
+  p.style.display = 'flex';
+  const w = p.offsetWidth, ht = p.offsetHeight; let y = h.rect.bottom + 10; if(y + ht > innerHeight - 70) y = Math.max(70, h.rect.top - ht - 10);
+  p.style.left = Math.max(8, Math.min(innerWidth - w - 8, h.rect.left + h.rect.width / 2 - w / 2)) + 'px'; p.style.top = y + 'px';
+}
+let hlT = 0;
+function hlCheck(){ if(!S || S.view !== 'test' || !$('rdp')) return hlHide(); const h = hlSel(); h ? hlShow(h) : hlHide(); }
+document.addEventListener('selectionchange', () => { clearTimeout(hlT); hlT = setTimeout(hlCheck, 250); });
+document.addEventListener('scroll', hlHide, true);
+document.addEventListener('click', e => {
+  const m = e.target.closest && e.target.closest('mark.hlt'); if(!m || !$('rdp') || !getSelection().isCollapsed || m.closest('label')) return;
+  for(const [k, root] of hlRoots()) if(root.contains(m)){ const x = hlNodes(root).find(x => m.contains(x.n)); const g = x && (S.hl[k] || []).find(y => y[0] <= x.at && y[1] > x.at); if(g) hlShow({ k, a: g[0], b: g[1], rect: m.getBoundingClientRect() }); }
+});
 function drawBar(){
   const has = q => String(S.answers[q] || '').trim() !== '';
   $('qbar').innerHTML = T.parts.map((p, i) => {
     const qs = range(p.qs[0], p.qs[1]), done = qs.filter(has).length;
     return `<div class="pt ${i === CUR ? 'on' : ''}" data-part="${i}" role="button" tabindex="0"><b>${T.kind === 'reading' ? (T.parts.length > 1 ? 'Passage ' + (i + 1) : 'Questions') : 'Part ' + (i + 1)}</b><i>${done} of ${qs.length}</i>
-      <span class="pills">${qs.map(q => `<span class="pill ${has(q) ? 'ans' : ''}" data-go="${q}">${q}</span>`).join('')}</span></div>`;
+      <span class="pills">${qs.map(q => `<span class="pill ${has(q) ? 'ans' : ''} ${(S.flags || {})[q] ? 'flag' : ''}" data-go="${q}">${q}</span>`).join('')}</span></div>`;
   }).join('') + `<span class="sp"></span><button class="btn red" id="sub">Submit</button>`;
   document.querySelectorAll('.qbar .pt').forEach(el => el.onclick = e => {
     const go = e.target.dataset.go; const i = +el.dataset.part;
@@ -466,7 +544,7 @@ function submit(auto){
   res.at = Date.now(); res.mins = Math.round((Date.now() - S.startedAt) / 60000);
   const firstTime = !S.result;
   S.result = res; if(firstTime) S.first = res;
-  S.unlocked = false; S.second = {};
+  hlHide(); S.unlocked = false; S.second = {};
   S.view = 'result'; S.auto = !!auto; save();
   if(firstTime) send(res);
   render(); scrollTo(0, 0);

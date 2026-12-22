@@ -2993,6 +2993,13 @@ body.anno-open #stage-listening{padding-right:300px;transition:padding-right .28
 .hl-popup .tool-btn.erase{display:none;border-left:1px solid #e0e0e0}
 .hl-popup.has-hl .tool-btn.erase{display:flex}
 .hl-popup .tool-btn:hover{background:#f0f0f0}
+.qflag{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 0 0 4px;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:#8a8f98;cursor:pointer;vertical-align:middle;flex:0 0 auto;user-select:none;-webkit-user-select:none}
+.qflag path{fill:none}.qflag:hover{background:#eee;color:#333}
+.qflag.on{color:#de1b39;border-color:#de1b39;background:#fff}.qflag.on path{fill:#de1b39}
+.qpill,.qpill-wrap{position:relative}
+.qpill.flagged::after{content:'';position:absolute;top:-5px;right:-3px;width:9px;height:9px;border-radius:50%;background:#de1b39}
+.map-zone .qflag{width:22px;height:22px;background:#fff}
+
 /* The official adder's glyphs are Hypothesis's quote bubble (Note) and a
    downward highlighter marker (Highlight). The toolbar markup is shared, so the
    shapes are swapped in with a mask rather than by editing the SVG. */
@@ -5166,7 +5173,7 @@ function deleteNoteAt(passage, start) {
   const list = (state.annotations && state.annotations[passage]) || [];
   state.annotations[passage] = list.filter(a => !(a.c === 'hl-note' && a.s === start));
   saveState();
-  if (state.currentSection === passage) restoreAnnotations(passage);
+  if (state.currentSection === passage) restoreAnnotations(passage);decorateFlags();
   renderNotesDrawer();
 }
 
@@ -5296,7 +5303,7 @@ function renderSection(n){
   const area=document.getElementById('listening-area');if(area)area.scrollTop=0;
   document.querySelectorAll('#listening-render .gap-input').forEach(gapAutoGrow);
   updateListeningNav();saveState();
-  restoreAnnotations(n);   // bring highlights/notes back after the re-render
+  restoreAnnotations(n);decorateFlags();   // bring highlights/notes back after the re-render
   if(document.body.classList.contains('review-mode')){setTimeout(()=>{applyReviewReveal();reviewMultiGroups();addJumpButtons();
     try{showTranscriptPart(currentPaperPart());}catch(e){}
   },50);}
@@ -5333,7 +5340,19 @@ function gapAutoGrow(el){
 function onListeningInput(qid){const el=document.getElementById('lq-'+qid);if(!el)return;gapAutoGrow(el);state.listeningAnswers[qid]=el.value.trim();state.activeQuestion=parseInt(qid,10);updateListeningNav();saveState();}
 function setDragAnswer(qid,val){if(val){state.listeningAnswers[qid]=val;}else{delete state.listeningAnswers[qid];}updateListeningNav();saveState();}
 function toggleFlag(qid){state.listeningFlags[qid]=!state.listeningFlags[qid];applyFlagToPill(qid);updateListeningNav();saveState();}
-function applyFlagToPill(qid){document.querySelectorAll('.q-pill[data-flag="'+qid+'"]').forEach(p=>p.classList.toggle('flagged',!!state.listeningFlags[qid]));}
+function decorateFlags(){
+  var root=document.getElementById('listening-render');if(!root||document.body.classList.contains('review-mode'))return;
+  root.querySelectorAll('.gap-field,.drag-item-row,.map-zone,.q-card').forEach(function(w){
+    if(w.querySelector('.qflag'))return;
+    var id=parseInt((w.id||'').replace(/\D/g,''),10);if(!id)return;
+    var b=document.createElement('button');b.type='button';b.className='qflag'+(state.listeningFlags[id]?' on':'');b.dataset.f=id;b.tabIndex=-1;
+    b.title='Flag question '+id+' to check later';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',!!state.listeningFlags[id]);
+    b.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 1v14M3 2h9l-2 3 2 3H3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();toggleFlag(id);};
+    (w.classList.contains('q-card')?w.querySelector('.q-row'):w).appendChild(b);
+  });
+}
+function applyFlagToPill(qid){document.querySelectorAll('.qflag[data-f="'+qid+'"]').forEach(b=>{b.classList.toggle('on',!!state.listeningFlags[qid]);b.setAttribute('aria-pressed',!!state.listeningFlags[qid]);});document.querySelectorAll('.q-pill[data-flag="'+qid+'"]').forEach(p=>p.classList.toggle('flagged',!!state.listeningFlags[qid]));}
 
 // NAV
 
@@ -5685,7 +5704,15 @@ function setupHighlighter() {
     }
   });
 
-  document.addEventListener('mouseup', (e) => {
+  let selT = 0, touched = false;
+  document.addEventListener('touchstart', () => { touched = true; }, { passive: true });
+  document.addEventListener('mousedown', () => { if (!('ontouchstart' in window)) touched = false; });
+  document.addEventListener('selectionchange', () => {
+    clearTimeout(selT);
+    if (touched) selT = setTimeout(showHlPopup, 350);
+  });
+  document.addEventListener('mouseup', () => showHlPopup());
+  function showHlPopup() {
     const g = document.getElementById('audio-gate');
     if (g && g.classList.contains('show')) return;
     // ONLY allow highlighter during the active test. Disable in Review Mode.
@@ -5696,6 +5723,8 @@ function setupHighlighter() {
     setTimeout(() => {
       const sel = window.getSelection();
       if (!sel.rangeCount || sel.isCollapsed) return;
+      const pr = partRoot();
+      if (!pr || !pr.contains(sel.anchorNode)) return;
       
       const range = sel.getRangeAt(0);
       const rect = range.getBoundingClientRect();
@@ -5721,7 +5750,7 @@ function setupHighlighter() {
       popup.style.left = (rect.left + window.scrollX + (rect.width / 2)) + 'px';
       popup.classList.add('show');
     }, 10);
-  });
+  }
 }
 
 // ====================================================================
