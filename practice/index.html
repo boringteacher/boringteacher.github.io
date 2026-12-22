@@ -669,7 +669,11 @@ async function checkReset(){
   const sc = document.createElement('script');
   sc.src = TID + '/test.js?v=' + Date.now();
   sc.onload = () => {
-    T = window.TEST; KEY = 'bt_pr_' + TID + '_' + (CRED ? CRED.name : 'guest');
+    T = window.TEST;
+    // Passage 3: 30 minutes at first, then one minute less every few days, down to 25
+    const p3 = /^V13-(\d+)$/.exec(TID);
+    if(p3){ const d = +p3[1]; T.minutes = d <= 5 ? 30 : d <= 9 ? 29 : d <= 13 ? 28 : d <= 17 ? 27 : d <= 21 ? 26 : 25; }
+    KEY = 'bt_pr_' + TID + '_' + (CRED ? CRED.name : 'guest');
     $('ttl').textContent = T.title; document.title = T.title + ' — Boring Teacher';
     S = load(KEY) || fresh();
     // tests started before the clock could pause: if the time ran out while the page was closed, give it back
