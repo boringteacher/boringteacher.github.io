@@ -7249,6 +7249,7 @@ function dmReturnHint(drop){
   const hint=document.createElement('span');hint.className='drag-num-hint';hint.textContent=drop.dataset.q;
   drop.appendChild(hint);
 }
+function dmOwnPool(drop){const l=drop.closest('.drag-match-layout');return l?l.querySelector('.drag-pool'):null;}
 function dmClearDrop(drop){
   if(!drop)return;
   drop.classList.remove('dm-filled');
@@ -7314,7 +7315,8 @@ function dmUp(e){
   const drop=el?el.closest('.drag-drop'):null;
   const pool=el?el.closest('.drag-pool'):null;
   if(_dm.lastOver)_dm.lastOver.classList.remove('dm-over');
-  if(drop){dmPlace(_dm.chip,drop);}
+  const own=drop?dmOwnPool(drop):null;
+  if(drop&&(!own||own.id===_dm.chip.dataset.pool)){dmPlace(_dm.chip,drop);}
   else if(pool){dmToPool(_dm.chip);}
   // else: no valid target → leave chip where it was (snap back)
   _dm.chip.classList.remove('dm-dragging');
@@ -7333,9 +7335,11 @@ function dmRestore(qid,val){
   const drop=document.getElementById('drop-'+qid);
   if(!drop)return;
   let chip=null;
-  const tmpl=document.querySelector('.drag-pool[data-reuse] [data-val="'+CSS.escape(val)+'"]');
+  /* two card lists can share a page: only take cards from this question's own list */
+  const own=dmOwnPool(drop),scope=own?own.closest('.drag-match-layout'):document;
+  const tmpl=scope.querySelector('.drag-pool[data-reuse] [data-val="'+CSS.escape(val)+'"]');
   if(tmpl){chip=tmpl.cloneNode(true);chip.classList.add('dm-reuse-chip');}
-  else{chip=document.querySelector('[data-pool][data-val="'+CSS.escape(val)+'"]');}
+  else{chip=scope.querySelector('.drag-pool [data-pool][data-val="'+CSS.escape(val)+'"]')||scope.querySelector('[data-pool][data-val="'+CSS.escape(val)+'"]');}
   if(!chip)return;
   drop.querySelectorAll('.drag-num-hint').forEach(h=>h.remove());
   drop.appendChild(chip);drop.classList.add('dm-filled');
