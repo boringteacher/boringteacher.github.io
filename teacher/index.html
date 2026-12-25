@@ -76,6 +76,7 @@ table.g tr.click{cursor:pointer}table.g tr.click:hover td{background:#fafafb}
 </main>
 <script src="/mocks.js"></script>
 <script src="/writing/tasks.js"></script>
+<script src="/writing/content.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec';
 const $ = id => document.getElementById(id);
@@ -159,7 +160,7 @@ function cell(s, t){
   if((t.kind === 'listening' || t.kind === 'reading') && p.score) return `<span class="c y" title="${esc(wrongOf(p))}">${esc(p.score)}</span><button class="rs" type="button" title="Give a new try" aria-label="Give ${esc(s.name)} a new try for ${esc(t.title)}" onclick="event.stopPropagation();resetTask(${esc(JSON.stringify(s.name))},'${esc(t.id)}')">&#8635;</button>`;
   if(t.kind === 'vocab') return `<span class="c y">${esc(p.score || '✓')}</span>`;
   if(t.kind === 'writing') return p.band ? `<span class="c y">${esc(p.band)}</span>` : `<span class="c w">to mark</span>`;
-  return '<span class="c y">✓</span>';
+  return `<span class="c y"${t.kind === 'speaking' && p.answer ? ` title="Phrases: ${esc(p.answer)}"` : ''}>✓</span>`;
 }
 async function resetTask(name, id){
   const p = (D.taskOf[name] || {})[id] || {}, t = promptOf(id) || {};
@@ -195,7 +196,9 @@ function vMarking(){
   const hw = D.tasks.filter(t => t.kind === 'writing' && t.answer && !t.band);
   const mk = D.results.filter(r => (r.w1 || r.w2) && r.wb === '');
   $('view').innerHTML = `<div class="card"><h2>Holiday writing to mark (${hw.length})</h2><p class="sub">Oldest first. The student sees your band and comment on their page.</p>
-    ${hw.length ? `<p><button class="btn light" onclick="copyWriting()">Copy all for Claude</button> <span class="muted">Then paste it into the chat to get bands and comments.</span></p>` : ''}
+    ${hw.length ? `<p><button class="btn light" onclick="copyWriting()">Copy all for Claude</button> <span class="muted">1. Paste it into the chat with Claude. 2. Copy Claude's answer. 3. Paste the answer here:</span></p>
+      <textarea id="fb" rows="4" placeholder="Paste Claude's answer here. The bands and comments go to the right students." style="width:100%" oninput="readFeedback(this.value)"></textarea>
+      <div id="fbMsg" style="margin:8px 0" aria-live="polite"></div>` : ''}
     ${hw.length ? hw.sort((a, b) => a.updated < b.updated ? -1 : 1).map(t => markTaskHTML(t, true)).join('') : '<p class="muted">Nothing to mark.</p>'}</div>
     <div class="card"><h2>Mock writing to mark (${mk.length})</h2>${mk.length ? mk.map(r => markMockHTML(r)).join('') : '<p class="muted">Nothing to mark.</p>'}</div>`;
 }
@@ -215,10 +218,38 @@ function markTaskHTML(t, withName){
 }
 async function copyWriting(){
   const hw = D.tasks.filter(t => t.kind === 'writing' && t.answer && !t.band);
-  const txt = 'Please check these as an IELTS examiner.\n\n' + hw.map(t => { const s = promptOf(t.id), d = (s && s.data) || {}, A = wSplit(t.answer);
+  const txt = 'Please check these as an IELTS examiner. Give the answer in one code block. For every text write:\n=== Name · Day N ===\nBAND: 6.5\nthen the comment for the student (the four criteria bands, the main mistakes with corrections, what to do next).\n\n' + hw.map(t => { const s = promptOf(t.id), d = (s && s.data) || {}, A = wSplit(t.answer);
     return '=== ' + t.name + ' · Day ' + t.day + ' · ' + (d.task || (s ? s.title : t.id)) + ' · ' + wCount(A.last) + ' words ===\nQUESTION: ' + (d.prompt || '') + (d.table ? '\nTABLE: ' + [d.table.cols, ...d.table.rows].map(r => r.join(' | ')).join('\n') : '') + '\n\nFINAL VERSION:\n' + A.last + (A.first ? '\n\nFIRST DRAFT:\n' + A.first : ''); }).join('\n\n\n');
   try{ await navigator.clipboard.writeText(txt); toast(hw.length + ' copied'); }
   catch(e){ const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); toast(ok ? hw.length + ' copied' : 'Could not copy'); }
+}
+/* Claude's answer for all students at once -> band and comment boxes. Nothing is saved before "Save all". */
+let FB = [];
+const plain = x => String(x).toLowerCase().replace(/[‘’ʻʼ`'´]/g, '').replace(/\s+/g, ' ').trim();
+function readFeedback(txt){
+  FB = []; const bad = [], L = String(txt).replace(/\r/g, '').split('\n'), B = []; let c = null;
+  for(const l of L){ const m = /^\W*===\s*(.+?)\s*[·•|–—-]\s*Day\s*(\d+)\b.*$/i.exec(l); if(m){ c = { n: m[1], d: Number(m[2]), t: [] }; B.push(c); } else if(c) c.t.push(l); }
+  for(const b of B){
+    const i = b.t.findIndex(l => /^\W*(overall\s+)?band\W+\d/i.test(l)), v = i < 0 ? null : /(\d(?:[.,]\d)?)/.exec(b.t[i]);
+    const band = v ? String(Number(v[1].replace(',', '.'))) : '', t = D.tasks.find(x => x.kind === 'writing' && x.answer && !x.band && x.day === b.d && plain(x.name) === plain(b.n));
+    if(!t){ bad.push(b.n + ', Day ' + b.d + ': no writing to mark with this name and day'); continue; }
+    const s = $('b' + t.row); if(!s || !band || ![...s.options].some(o => o.value === band)){ bad.push(b.n + ', Day ' + b.d + ': no band found'); continue; }
+    if(FB.includes(t.row)){ bad.push(b.n + ', Day ' + b.d + ': written two times'); continue; }
+    s.value = band; $('cm' + t.row).value = b.t.slice(i + 1).join('\n').replace(/```\w*/g, '').trim(); FB.push(t.row);
+  }
+  $('fbMsg').innerHTML = !txt.trim() ? '' : (FB.length ? `<b>${FB.length} filled in below.</b> Read them, change what you want, then <button class="btn red" id="fbSave" onclick="saveFeedback()">Save all ${FB.length}</button>` : '<b>No feedback found in this text.</b> Every student must start with a line like: === Name · Day 5 ===')
+    + (bad.length ? `<div style="color:#b3121d;margin-top:6px">${bad.map(esc).join('<br>')}</div>` : '');
+}
+async function saveFeedback(){
+  const btn = $('fbSave'); btn.disabled = true; let n = 0;
+  try{
+    for(const row of FB){ const band = $('b' + row).value; if(!band) throw 0; btn.textContent = 'Saving ' + (n + 1) + ' of ' + FB.length + '…';
+      const r = await call('markTask', { row, band, comment: $('cm' + row).value }); if(!r.ok) throw 0; n++; }
+  }catch(e){}
+  const all = n === FB.length; const left = FB.slice(n).map(r => [r, $('b' + r).value, $('cm' + r).value]); await loadData(true);
+  for(const [r, b, c] of left) if($('b' + r)){ $('b' + r).value = b; $('cm' + r).value = c; }
+  if(!all && $('fbMsg')){ FB = left.map(x => x[0]); $('fbMsg').innerHTML = `<b>${n} saved, ${FB.length} not saved.</b> <button class="btn red" id="fbSave" onclick="saveFeedback()">Try the others again</button>`; }
+  toast(n + ' saved');
 }
 async function saveTaskMark(row){
   const band = $('b' + row).value, comment = $('cm' + row).value;
@@ -258,7 +289,22 @@ function vStudents(){
     <div class="card"><h2>Add a student</h2><div class="row">
       <input id="nsName" placeholder="First name Surname" style="min-width:220px"><input id="nsGroup" placeholder="Group, e.g. IELTS 1" list="grpList">
       <datalist id="grpList">${D.groups.map(g => `<option>${esc(g)}</option>`).join('')}</datalist>
-      <input id="nsPin" placeholder="PIN" style="width:110px"><button class="btn red" onclick="addStudent()">Add</button></div></div>`;
+      <input id="nsPin" placeholder="PIN" style="width:110px"><button class="btn red" onclick="addStudent()">Add</button></div></div>
+    ${(D.deleted || []).length ? `<div class="card"><h2>Deleted students (${D.deleted.length})</h2><p class="sub">They cannot log in and are not on any list. Restore brings back the student with all results and tasks.</p>
+      <table class="g">${D.deleted.map(s => `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td><button class="btn light" onclick="restoreStudent(${s.row})">Restore</button></td></tr>`).join('')}</table></div>` : ''}`;
+}
+async function deleteStudent(row){
+  const s = D.students.find(x => x.row === row); if(!s) return;
+  if(!(await ask('Delete ' + s.name + ' (' + s.group + ')? The student cannot log in any more and disappears from your lists and the leaderboards. You can restore the student later.', 'Delete'))) return;
+  let r; try{ r = await call('deleteStudent', { row, name: s.name }); }catch(e){ r = { msg: 'No connection. Try again.' }; }
+  if(!r.ok) return toast(r.msg || 'Not deleted');
+  await loadData(true); go('students'); toast(s.name + ' was deleted');
+}
+async function restoreStudent(row){
+  const s = D.deleted.find(x => x.row === row); if(!s) return;
+  let r; try{ r = await call('restoreStudent', { row, name: s.name }); }catch(e){ r = { msg: 'No connection. Try again.' }; }
+  if(!r.ok) return toast(r.msg || 'Not restored');
+  await loadData(true); go('students'); toast(s.name + ' is back');
 }
 async function addStudent(){
   const name = $('nsName').value.trim(), group = $('nsGroup').value.trim(), pin = $('nsPin').value.trim();
@@ -276,7 +322,7 @@ function vProfile(){
       <div class="row"><label>Group <input id="pg" value="${esc(s.group)}" list="grpList2"></label><datalist id="grpList2">${D.groups.map(g => `<option>${esc(g)}</option>`).join('')}</datalist>
       <label>PIN <input id="pp" value="${esc(s.pin)}" style="width:100px"></label>
       <label><input type="checkbox" id="pa" ${s.active ? 'checked' : ''}> Active</label>
-      <button class="btn dark" onclick="saveStudent(${s.row})">Save changes</button></div></div>
+      <button class="btn dark" onclick="saveStudent(${s.row})">Save changes</button><button class="btn light" style="color:#b3121d" onclick="deleteStudent(${s.row})">Delete student</button></div></div>
     <div class="card"><h2>Mock results</h2>${res.length ? `<div style="overflow-x:auto"><table class="g"><tr><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Wrong (L / R)</th></tr>
       ${res.map(r => `<tr><td><b>${esc(r.mock)}</b><br><span class="muted">${esc(r.updated)} · ${esc(r.stage)}</span></td><td>${esc(r.lb || '–')} <span class="muted">${esc(r.l)}</span></td><td>${esc(r.rb || '–')} <span class="muted">${esc(r.r)}</span></td>
         <td><b>${esc(r.lr || '–')}</b></td><td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.lw)} / ${esc(r.rw)}</td></tr>`).join('')}</table></div>
@@ -315,6 +361,7 @@ function vSchedule(){
   $('view').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Schedule · Day ${n}</h2><p class="sub" style="margin:0">${fmt(day.date)}. Changes show to students after you press Save.</p></div>
     <div class="row"><select onchange="STATE.day=Number(this.value);render()">${D.schedule.map(x => `<option value="${x.day}" ${x.day === n ? 'selected' : ''}>Day ${x.day} · ${fmt(x.date)} (${x.tasks.length})</option>`).join('')}</select></div></div>
     ${writingMissing().length ? `<div class="taskEd"><b>Writing questions are ready for ${writingMissing().length} days.</b> <button class="btn dark" id="addW" onclick="addWriting()">Add them to the schedule</button> <span class="muted">Days that already have a writing task are not changed.</span></div>` : ''}
+    ${contentMissing().length ? `<div class="taskEd"><b>Videos, articles and speaking questions are ready for ${contentMissing().length} days.</b> <button class="btn dark" id="addC" onclick="addContent()">Add them to the schedule</button> <span class="muted">They go to 11:00–12:00. Days that already have a content task are not changed.</span></div>` : ''}
     ${T.map((t, i) => taskEditor(t, i, mocks)).join('')}
     ${T.length ? '' : `<div class="taskEd"><b>This day is empty.</b> <button class="btn dark" onclick="STATE.edit.tasks=STD(${n});render()">Fill with the IELTS 3 timetable</button> <span class="muted">(9:00 Listening, 10:00 Listening, 11:00 Content/speaking, 12:00 Break, 13:00 Reading, 14:30 Passage 3, 15:00 Writing). Then add the tests and questions.</span></div>`}
     <div class="row" style="margin-top:10px"><select id="newKind"><option value="listening">Listening test</option><option value="reading">Reading test</option><option value="speaking">Content / speaking</option><option value="writing">Writing</option><option value="break">Break</option><option value="test">Full mock</option><option value="vocab">Vocabulary</option><option value="outside">Outside task</option></select>
@@ -341,6 +388,8 @@ function taskEditor(t, i, mocks){
       <input value="${esc(d.table.title)}" oninput="E(${i}).data.table.title=this.value" placeholder="Table title">
       <textarea rows="5" style="margin-top:6px" oninput="setTable(${i}, this.value)">${esc([d.table.cols.join(' | '), ...d.table.rows.map(r => r.join(' | '))].join('\n'))}</textarea>`
       : `<button class="btn light" style="margin-top:8px" onclick="E(${i}).data.table={title:'',cols:['','2020','2025'],rows:[]};render()">+ Add a data table</button>`}`;
+  if(t.kind === 'speaking') extra = `<label>Videos and articles, one per line: title | address</label><textarea rows="3" placeholder="How to choose your news | https://www.youtube.com/watch?v=…" oninput="setLinks(${i}, this.value)">${esc((d.links || []).map(l => l.t + ' | ' + (l.yt ? 'https://www.youtube.com/watch?v=' + l.yt : l.u)).join('\n'))}</textarea>
+    <label>Speaking question (students record the answer)</label><textarea rows="2" oninput="E(${i}).data.speak=this.value">${esc(d.speak || '')}</textarea>`;
   return `<div class="taskEd"><div class="row" style="justify-content:space-between"><b>${KIND[t.kind] || t.kind} <span class="muted">${esc(t.id || 'new')}</span></b>
       <span class="row"><button class="btn light" ${i === 0 ? 'disabled' : ''} onclick="moveTask(${i},-1)">&uarr;</button><button class="btn light" onclick="delTask(${i})">Delete</button></span></div>
     <div class="grid2"><div><label>Time</label><input value="${esc(t.time || '')}" placeholder="09:00–10:00" oninput="E(${i}).time=this.value"></div>
@@ -379,6 +428,30 @@ async function insertFile(i, file){
 async function showFile(id, b){
   const e = b.closest('.taskEd').querySelector('.fview'); if(e.innerHTML){ e.innerHTML = ''; return; } e.innerHTML = '<p class="muted">Loading…</p>';
   try{ const r = await (await fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action:'file', pass: PASS, id }) })).json(); e.innerHTML = r.ok ? `<img src="data:${r.type};base64,${r.data}" alt="Inserted file" style="max-width:100%;width:520px;border:1px solid var(--line);margin-top:8px">` : `<p>${esc(r.msg)}</p>`; }catch(x){ e.innerHTML = '<p>It did not load. Try again.</p>'; }
+}
+function contentMissing(){
+  const W = window.CONTENT || {};
+  return Object.keys(W).map(Number).filter(n => n >= D.today && n <= 25 && dayOf(n).tasks.length && !dayOf(n).tasks.some(t => t.kind === 'speaking')).sort((a, b) => a - b);
+}
+async function addContent(){
+  const L = contentMissing(), b = $('addC'); if(!L.length) return;
+  if(!(await ask('Add a video, an article and a speaking question to ' + L.length + ' days (Day ' + L[0] + ' to Day ' + L[L.length - 1] + ') for IELTS 3?', 'Add'))) return;
+  if(b) b.disabled = true;
+  let n = 0;
+  try{
+    for(const d of L){
+      if(b) b.textContent = 'Adding day ' + d + '…';
+      const c = window.CONTENT[d], T = byTime(dayOf(d).tasks.concat([{ id:'', kind:'speaking', title:'Watch, read, speak: ' + c.title, details:'', link:'', groups:'IELTS 3', time:'11:00–12:00', data:{ links:c.links, speak:c.speak } }]));
+      const r = await call('saveDay', { day:d, tasks:T }); if(!r.ok) throw new Error(r.msg || 'Not saved'); n++;
+    }
+  }catch(e){ toast('Stopped after ' + n + ' days. Press the button again.'); }
+  const keep = STATE.day; await loadData(true); STATE = { day: keep }; render(); if(n === L.length) toast(n + ' content tasks added');
+}
+/* one line = one link: title | address (a YouTube address is shown as a video) */
+function setLinks(i, txt){
+  const old = E(i).data.links || [];
+  E(i).data.links = txt.split('\n').map(l => { const p = l.lastIndexOf('|'), u = (p < 0 ? l : l.slice(p + 1)).trim(), t = p < 0 ? '' : l.slice(0, p).trim(); if(!/^https?:\/\//i.test(u)) return null;
+    const y = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/.exec(u), was = old.find(x => (x.yt && y && x.yt === y[1]) || (x.u && x.u === u)); return Object.assign({}, was || {}, y ? { k:'v', yt:y[1] } : { k:'a', u }, { t: t || u }); }).filter(Boolean);
 }
 function writingMissing(){ // days from today that have no writing task yet
   const W = window.WRITING || {};
