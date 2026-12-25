@@ -65,10 +65,14 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 70px}
 .opt.sel{border-color:var(--ink);background:#eef0f3;font-weight:700}
 .opt:disabled{color:var(--ink);opacity:1;cursor:default}
 .opt.right{border-color:var(--ok);background:var(--okbg);font-weight:700}.opt.wrong{border-color:var(--red);background:#fde8eb}
-.prompt{background:var(--bg);border-left:4px solid var(--red);padding:12px 14px;border-radius:4px;margin:8px 0 12px}
+.prompt{background:var(--bg);border-left:4px solid var(--red);padding:12px 14px;border-radius:4px;margin:8px 0 12px;white-space:pre-line}
+.wimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:0 0 14px;background:#fff}
 textarea{width:100%;min-height:320px;padding:12px;border:1px solid #c9ccd3;border-radius:8px;line-height:1.6}
 table.dt{border-collapse:collapse;margin:8px 0 14px;font-size:14px}table.dt th,table.dt td{border:1px solid #c9ccd3;padding:6px 12px;text-align:left}
 table.dt th{background:var(--bg)}
+.wsteps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.wsteps span{font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;background:var(--bg);color:#6b7080}.wsteps span.on{background:var(--red);color:#fff}
+.wtext{white-space:pre-wrap;line-height:1.75;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}.werr{font:inherit;line-height:1.3;color:inherit;background:#ffe9a8;border:0;border-bottom:2px solid #e0a100;border-radius:3px;padding:0 2px;cursor:pointer;display:inline;white-space:pre-wrap;text-align:left}.werr.on{background:#ffcf4d}
+.wtip{position:sticky;top:70px;z-index:3;background:#fff8e1;border:1px solid #f0d58a;border-radius:8px;padding:10px 12px;margin:0 0 10px}.wst{list-style:none;padding:0;margin:10px 0}.wst li{padding:3px 0}.wst .y::before{content:"✓ ";color:#1c7c3c;font-weight:800}.wst .n::before{content:"! ";color:#b3261e;font-weight:800}.wq{display:block;padding:4px 0;font-weight:400}
 .mark-box{background:var(--okbg);border:1px solid #b9dfc4;border-radius:10px;padding:12px 14px;margin:12px 0}
 .mark-box b{font-size:22px;color:var(--ok)}
 .res{width:100%;border-collapse:collapse;font-size:14px}.res th,.res td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -353,28 +357,95 @@ async function checkQuiz(){
 
 /* ---------- writing ---------- */
 function wc(s){ s = String(s || '').trim(); return s ? s.split(/\s+/).length : 0; }
+const W_SEP = '\n\n===== FIRST DRAFT =====\n';
+function wSplit(a){ const i = String(a || '').indexOf(W_SEP); return i < 0 ? { last: String(a || ''), first: '' } : { last: a.slice(0, i), first: a.slice(i + W_SEP.length) }; }
+const W_ASK = {
+  'Task 1': ['Did I write an overview with the 2 main features?', 'Did I give numbers, and are they all correct?', 'Did I compare, not only list?', 'Did I leave out my own opinion and reasons?', 'Is every sentence in the right tense?'],
+  'Task 2': ['Did I answer every part of the question?', 'Is my opinion clear in the introduction and the conclusion?', 'Does each body paragraph have one main idea?', 'Did I explain each idea and give an example?', 'Did I use different words, not the same word again and again?'] };
+/* common mistakes the grammar checker does not always find */
+const W_RULES = [
+  [/\b(?:the )?(?:graph|chart|table|diagram|map|plan|figure|number|percentage|proportion|amount) (?:show|illustrate|give|compare|have|increase|decrease|rise|fall|were|are)\b/gi, 'Look at the subject. Is it singular or plural? Does the verb agree?'],
+  [/\bpeoples\b/gi, 'Is this word already plural?', 'people'], [/\bin nowadays\b/gi, 'You do not need a preposition here.', 'nowadays'],
+  [/\bmost of people\b/gi, 'Check this phrase. One word is extra.', 'most people'], [/\baccording to me\b/gi, 'We use “according to” for other people. How do we give our own opinion?', 'in my opinion'],
+  [/\b(?:discuss|mention) about\b/gi, 'Does this verb need “about”?', 'discuss / mention'], [/\bmore (?:better|bigger|higher|lower|easier|cheaper|faster)\b/gi, 'You used two comparatives together.'],
+  [/\bin (?:the )?other hand\b/gi, 'Check the preposition.', 'on the other hand'], [/\b(?:kids|gonna|wanna|stuff|guys)\b/gi, 'This word is informal. Find an academic word.'],
+  [/\b(?:don|can|won|isn|aren|doesn|didn|couldn|shouldn|wouldn|hasn|haven|wasn|weren)[’']t\b|\b(?:it|that|there|let)[’']s\b|\b(?:they|we|you)[’'](?:re|ve|ll)\b/gi, 'Do not use short forms in IELTS writing. Write the full form.'] ];
+let WCHK = null;
+async function wCheck(txt){
+  const out = [];
+  for(const [re, msg, fix] of W_RULES) for(const m of txt.matchAll(re)) out.push({ o: m.index, n: m[0].length, msg, fix: fix || '' });
+  let ok = false;
+  try{
+    const b = new URLSearchParams(); b.set('language', 'en-GB'); b.set('text', txt);
+    const c = new AbortController(), k = setTimeout(() => c.abort(), 15000);
+    const r = await fetch('https://api.languagetool.org/v2/check', { method:'POST', body: b, signal: c.signal }); clearTimeout(k);
+    if(r.ok){ const j = await r.json(); ok = true;
+      for(const m of j.matches) if(!out.some(x => m.offset < x.o + x.n && x.o < m.offset + m.length)) out.push({ o: m.offset, n: m.length, msg: (m.rule && m.rule.issueType === 'misspelling') ? 'Check the spelling of this word.' : (m.shortMessage || 'Look at this part again.'), full: m.message, fix: m.replacements.slice(0, 3).map(x => x.value).join(' / ') }); }
+  }catch(e){}
+  out.sort((a, b) => a.o - b.o); const list = []; let end = -1; for(const x of out) if(x.o >= end){ list.push(x); end = x.o + x.n; }
+  return { txt, list, ok };
+}
+function wStats(txt, d){
+  const n = wc(txt), P = txt.split(/\n\s*\n|\n/).filter(x => x.trim()).length, L = [];
+  L.push([n >= (d.min || 150), n + ' words (at least ' + (d.min || 150) + ')']); L.push([P >= 4 && P <= 6, P + (P === 1 ? ' paragraph' : ' paragraphs') + ' (aim for 4 or 5)']);
+  if(d.task === 'Task 1') L.push([/\b(overall|in general|generally|in summary)\b/i.test(txt), 'Overview sentence (“Overall, …”)']);
+  const c = {}; (txt.toLowerCase().match(/[a-z]{5,}/g) || []).forEach(w => { if(!/^(which|there|their|these|those|about|would|could|should|because|while|where|other|people|however|between|after|before|first)$/.test(w)) c[w] = (c[w] || 0) + 1; });
+  const rep = Object.entries(c).filter(x => x[1] >= 5).sort((a, b) => b[1] - a[1]).slice(0, 4); if(rep.length) L.push([false, 'Repeated words: ' + rep.map(x => x[0] + ' ×' + x[1]).join(', ')]);
+  return L;
+}
+function wMarked(k){
+  let h = '', p = 0; k.list.forEach((x, i) => { h += esc(k.txt.slice(p, x.o)) + `<button type="button" class="werr" onclick="wTip(${i})">${esc(k.txt.slice(x.o, x.o + x.n)) || '&nbsp;'}</button>`; p = x.o + x.n; }); return h + esc(k.txt.slice(p));
+}
+function wTip(i, show){
+  const x = WCHK.list[i]; document.querySelectorAll('.werr').forEach((b, k) => b.classList.toggle('on', k === i));
+  $('wTip').innerHTML = `<b>“${esc(WCHK.txt.slice(x.o, x.o + x.n))}”</b><br>${esc(show && x.full ? x.full : x.msg)}${x.fix || x.full ? (show ? (x.fix ? `<br>Suggestion: <b>${esc(x.fix)}</b>` : '') : ` <button type="button" class="btn light" style="margin-left:6px" onclick="wTip(${i}, true)">Show the answer</button>`) : ''}`;
+}
 function renderWriting(t, head){
-  const d = t.data || {}, key = 'bt_draft_' + CRED.name + '_' + t.id;
-  const draft = t.answer || load(key) || '';
+  const d = t.data || {}, key = 'bt_draft_' + CRED.name + '_' + t.id, k1 = key + '_1', S = wSplit(t.answer);
+  const first = S.first || load(k1) || '', now = load(key) || S.last || first, marked = !!t.band, step = marked || t.done ? 3 : first ? 2 : 1;
   const tbl = d.table ? `<table class="dt"><caption style="text-align:left;font-weight:700;padding-bottom:4px">${esc(d.table.title)}</caption><tr>${d.table.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${d.table.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : '';
-  const marked = !!t.band;
-  $('view').innerHTML = head + `<p class="sub">Spend about ${d.task === 'Task 1' ? '20' : '40'} minutes. Write at least ${d.min || 150} words.</p>
+  const steps = ['Write', 'Check', 'Improve and submit'].map((x, i) => `<span class="${(step === 1 ? i === 0 : i > 0) ? 'on' : ''}">${i + 1}. ${x}</span>`).join('');
+  $('view').innerHTML = head + `${marked ? '' : `<div class="wsteps">${steps}</div>`}<p class="sub">Spend about ${d.task === 'Task 1' ? '20' : '40'} minutes. Write at least ${d.min || 150} words.</p>
     <div class="prompt">${esc(d.prompt || t.details)}</div>${tbl}
-    ${marked ? `<div class="mark-box">Teacher's band: <b>${esc(t.band)}</b>${t.comment ? `<p style="margin:6px 0 0">${esc(t.comment)}</p>` : ''}</div>` : ''}
-    <textarea id="wTxt" ${marked ? 'readonly' : ''} spellcheck="false" aria-label="Your answer" placeholder="Type your answer here…">${esc(draft)}</textarea>
-    <p class="sub" id="wCount">${wc(draft)} words</p>
-    ${marked ? '' : `<button class="btn red" onclick="sendWriting('${t.id}')">${t.done ? 'Update my answer' : 'Submit to my teacher'}</button>
-      <span class="muted" style="font-size:14px;margin-left:8px">${t.done ? 'Submitted. You can still change it until your teacher marks it.' : 'Your draft is saved on this device as you type.'}</span>`}</div>`;
+    ${marked ? `<div class="mark-box">Teacher's band: <b>${esc(t.band)}</b>${t.comment ? `<p style="margin:6px 0 0;white-space:pre-line">${esc(t.comment)}</p>` : ''}</div>` : ''}
+    ${step === 1 ? '<p class="sub"><b>First draft.</b> Write it alone, like in the exam. After that you will see your mistakes and make it better.</p>' : ''}
+    ${step > 1 && !marked ? `<div id="wBox"><p class="muted">Checking your writing…</p></div><h3 style="margin:18px 0 6px">Improve it here</h3>` : ''}
+    <textarea id="wTxt" ${marked ? 'readonly' : ''} spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Your answer" placeholder="Type your answer here…">${esc(marked ? S.last : now)}</textarea>
+    <p class="sub" id="wCount">${wc(marked ? S.last : now)} words</p>
+    ${marked ? '' : step === 1 ? `<button class="btn red" onclick="wFirst('${t.id}')">Finish my first draft</button> <span class="muted" style="font-size:14px;margin-left:8px">Your text is saved on this device as you type.</span>`
+      : `<button class="btn light" onclick="wAgain('${t.id}')">Check again</button> <button class="btn red" onclick="sendWriting('${t.id}')">${t.done ? 'Update my answer' : 'Submit the final version'}</button> <span class="muted" style="font-size:14px;margin-left:8px">${t.done ? 'Submitted. You can still change it until your teacher marks it.' : ''}</span>`}
+    ${first && step > 1 ? `<details style="margin-top:14px"><summary>See my first draft</summary><div class="wtext">${esc(first)}</div></details>` : ''}</div>`;
   const ta = $('wTxt');
   if(!marked) ta.addEventListener('input', () => { $('wCount').textContent = wc(ta.value) + ' words'; store(key, ta.value); });
+  if(step > 1 && !marked) wAgain(t.id);
+}
+async function wFirst(id){
+  const f = findTask(id), txt = $('wTxt').value.trim(), min = (f.t.data && f.t.data.min) || 150;
+  if(wc(txt) < 20) return toast('Write your answer first.');
+  if(wc(txt) < min && !(await ask('You have ' + wc(txt) + ' words; the task asks for at least ' + min + '. Finish the first draft anyway?', 'Finish'))) return;
+  const key = 'bt_draft_' + CRED.name + '_' + id; store(key + '_1', txt); store(key, txt); render(); window.scrollTo(0, 0);
+}
+async function wAgain(id){
+  const f = findTask(id), d = f.t.data || {}, txt = $('wTxt').value; if(!$('wBox')) return;
+  $('wBox').innerHTML = '<p class="muted">Checking your writing…</p>';
+  const k = await wCheck(txt); if(OPEN !== id || !$('wBox')) return; WCHK = k;
+  $('wBox').innerHTML = `<h3 style="margin:0 0 6px">${k.list.length ? k.list.length + (k.list.length === 1 ? ' place' : ' places') + ' to look at' : 'No mistakes found by the checker'}</h3>
+    <p class="sub">${k.list.length ? 'Press a yellow part to get a hint. Think first, then correct it yourself in the box below.' : 'It cannot see everything, so read your text once more.'}${k.ok ? '' : ' <b>The grammar checker did not answer, so only a few simple checks were made. Press “Check again” in a minute.</b>'}</p>
+    <div class="wtip" id="wTip">${k.list.length ? 'Press a yellow part of the text.' : 'Use the questions below to improve your ideas.'}</div><div class="wtext">${wMarked(k)}</div>
+    <ul class="wst">${wStats(txt, d).map(x => `<li class="${x[0] ? 'y' : 'n'}">${esc(x[1])}</li>`).join('')}</ul>
+    <h3 style="margin:14px 0 4px">Ask yourself</h3>${(W_ASK[d.task] || W_ASK['Task 2']).map(q => `<label class="wq"><input type="checkbox"> ${esc(q)}</label>`).join('')}
+    <p class="muted" style="font-size:13px">Grammar check by <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>. Only your text is sent, not your name.</p>`;
 }
 async function sendWriting(id){
-  const f = findTask(id), txt = $('wTxt').value, min = (f.t.data && f.t.data.min) || 150;
+  const f = findTask(id), txt = $('wTxt').value.trim(), min = (f.t.data && f.t.data.min) || 150, key = 'bt_draft_' + CRED.name + '_' + id;
+  const first = wSplit(f.t.answer).first || load(key + '_1') || '';
   if(wc(txt) < 20) return toast('Write your answer first.');
+  if(first && txt === first.trim() && !(await ask('Your text is the same as your first draft. Send it without any changes?', 'Send'))) return;
   if(wc(txt) < min && !(await ask('You have ' + wc(txt) + ' words; the task asks for at least ' + min + '. Send anyway?', 'Send'))) return;
-  const r = await post({ action:'task', name: CRED.name, pin: CRED.pin, id, kind:'writing', answer: txt, done: true });
+  const all = txt + (first ? W_SEP + first : '');
+  const r = await post({ action:'task', name: CRED.name, pin: CRED.pin, id, kind:'writing', answer: all, done: true });
   if(!r.ok) return toast(r.msg || 'Could not send.');
-  f.t.answer = txt; f.t.done = true; toast('Sent to your teacher!'); show(ME);
+  store(key, txt); f.t.answer = all; f.t.done = true; toast('Sent to your teacher!'); show(ME);
 }
 
 /* ---------- results + board ---------- */
