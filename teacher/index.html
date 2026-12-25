@@ -38,7 +38,7 @@ table.g tr.click{cursor:pointer}table.g tr.click:hover td{background:#fafafb}
 .login{max-width:380px;margin:60px auto}
 .err{color:var(--red);font-weight:700;min-height:1.4em}
 .ans{white-space:pre-wrap;background:#fafafb;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:420px;overflow:auto;font-size:14px}
-.prompt{background:var(--bg);border-left:4px solid var(--red);padding:10px 12px;border-radius:4px;margin:6px 0 10px;font-size:14px}
+.prompt{background:var(--bg);border-left:4px solid var(--red);padding:10px 12px;border-radius:4px;margin:6px 0 10px;font-size:14px;white-space:pre-line}
 .taskEd{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#fcfcfd}
 .taskEd label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.3px}
 .taskEd input,.taskEd textarea,.taskEd select{width:100%}
@@ -75,6 +75,7 @@ table.g tr.click{cursor:pointer}table.g tr.click:hover td{background:#fafafb}
   <div id="view"></div>
 </main>
 <script src="/mocks.js"></script>
+<script src="/writing/tasks.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec';
 const $ = id => document.getElementById(id);
@@ -194,18 +195,30 @@ function vMarking(){
   const hw = D.tasks.filter(t => t.kind === 'writing' && t.answer && !t.band);
   const mk = D.results.filter(r => (r.w1 || r.w2) && r.wb === '');
   $('view').innerHTML = `<div class="card"><h2>Holiday writing to mark (${hw.length})</h2><p class="sub">Oldest first. The student sees your band and comment on their page.</p>
+    ${hw.length ? `<p><button class="btn light" onclick="copyWriting()">Copy all for Claude</button> <span class="muted">Then paste it into the chat to get bands and comments.</span></p>` : ''}
     ${hw.length ? hw.sort((a, b) => a.updated < b.updated ? -1 : 1).map(t => markTaskHTML(t, true)).join('') : '<p class="muted">Nothing to mark.</p>'}</div>
     <div class="card"><h2>Mock writing to mark (${mk.length})</h2>${mk.length ? mk.map(r => markMockHTML(r)).join('') : '<p class="muted">Nothing to mark.</p>'}</div>`;
 }
 function promptOf(id){ for(const d of D.schedule) for(const t of d.tasks) if(t.id === id) return t; return null; }
+const W_SEP = '\n\n===== FIRST DRAFT =====\n';
+function wSplit(a){ const i = String(a || '').indexOf(W_SEP); return i < 0 ? { last: String(a || ''), first: '' } : { last: a.slice(0, i), first: a.slice(i + W_SEP.length) }; }
+function wCount(x){ x = String(x || '').trim(); return x ? x.split(/\s+/).length : 0; }
 function markTaskHTML(t, withName){
+  const A = wSplit(t.answer);
   const s = promptOf(t.id), d = (s && s.data) || {};
   return `<div class="taskEd" id="mt${t.row}">${withName ? `<b>${esc(t.name)}</b> <span class="muted">· ${esc(t.group)} · </span>` : ''}<b>Day ${t.day} · ${esc(s ? s.title : t.id)}</b>
-    <span class="muted"> · ${esc(t.words)} words · sent ${esc(t.updated)}</span>
-    ${d.prompt ? `<div class="prompt">${esc(d.prompt)}</div>` : ''}<div class="ans">${esc(t.answer)}</div>
+    <span class="muted"> · ${wCount(A.last)} words · sent ${esc(t.updated)}</span>
+    ${d.prompt ? `<div class="prompt">${esc(d.prompt)}</div>` : ''}<div class="ans">${esc(A.last)}</div>${A.first ? `<details style="margin-top:6px"><summary>First draft (${wCount(A.first)} words)</summary><div class="ans">${esc(A.first)}</div></details>` : ''}
     <div class="row" style="margin-top:8px"><label>Band <select id="b${t.row}">${['', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9'].map(b => `<option ${String(t.band) === b ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-      <input id="cm${t.row}" placeholder="Comment for the student" value="${esc(t.comment)}" style="flex:1;min-width:220px">
+      <textarea id="cm${t.row}" rows="3" placeholder="Comment for the student" style="flex:1;min-width:220px">${esc(t.comment)}</textarea>
       <button class="btn red" onclick="saveTaskMark(${t.row})">Save mark</button></div></div>`;
+}
+async function copyWriting(){
+  const hw = D.tasks.filter(t => t.kind === 'writing' && t.answer && !t.band);
+  const txt = 'Please check these as an IELTS examiner.\n\n' + hw.map(t => { const s = promptOf(t.id), d = (s && s.data) || {}, A = wSplit(t.answer);
+    return '=== ' + t.name + ' · Day ' + t.day + ' · ' + (d.task || (s ? s.title : t.id)) + ' · ' + wCount(A.last) + ' words ===\nQUESTION: ' + (d.prompt || '') + (d.table ? '\nTABLE: ' + [d.table.cols, ...d.table.rows].map(r => r.join(' | ')).join('\n') : '') + '\n\nFINAL VERSION:\n' + A.last + (A.first ? '\n\nFIRST DRAFT:\n' + A.first : ''); }).join('\n\n\n');
+  try{ await navigator.clipboard.writeText(txt); toast(hw.length + ' copied'); }
+  catch(e){ const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); toast(ok ? hw.length + ' copied' : 'Could not copy'); }
 }
 async function saveTaskMark(row){
   const band = $('b' + row).value, comment = $('cm' + row).value;
@@ -301,6 +314,7 @@ function vSchedule(){
   const T = STATE.edit.tasks, mocks = (window.BT_MOCKS || []);
   $('view').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Schedule · Day ${n}</h2><p class="sub" style="margin:0">${fmt(day.date)}. Changes show to students after you press Save.</p></div>
     <div class="row"><select onchange="STATE.day=Number(this.value);render()">${D.schedule.map(x => `<option value="${x.day}" ${x.day === n ? 'selected' : ''}>Day ${x.day} · ${fmt(x.date)} (${x.tasks.length})</option>`).join('')}</select></div></div>
+    ${writingMissing().length ? `<div class="taskEd"><b>Writing questions are ready for ${writingMissing().length} days.</b> <button class="btn dark" id="addW" onclick="addWriting()">Add them to the schedule</button> <span class="muted">Days that already have a writing task are not changed.</span></div>` : ''}
     ${T.map((t, i) => taskEditor(t, i, mocks)).join('')}
     ${T.length ? '' : `<div class="taskEd"><b>This day is empty.</b> <button class="btn dark" onclick="STATE.edit.tasks=STD(${n});render()">Fill with the IELTS 3 timetable</button> <span class="muted">(9:00 Listening, 10:00 Listening, 11:00 Content/speaking, 12:00 Break, 13:00 Reading, 14:30 Passage 3, 15:00 Writing). Then add the tests and questions.</span></div>`}
     <div class="row" style="margin-top:10px"><select id="newKind"><option value="listening">Listening test</option><option value="reading">Reading test</option><option value="speaking">Content / speaking</option><option value="writing">Writing</option><option value="break">Break</option><option value="test">Full mock</option><option value="vocab">Vocabulary</option><option value="outside">Outside task</option></select>
@@ -333,6 +347,24 @@ function taskEditor(t, i, mocks){
     ${extra}</div>`;
 }
 function E(i){ return STATE.edit.tasks[i]; }
+function writingMissing(){ // days from today that have no writing task yet
+  const W = window.WRITING || {};
+  return Object.keys(W).map(Number).filter(n => n >= D.today && n <= 25 && dayOf(n).tasks.length && !dayOf(n).tasks.some(t => t.kind === 'writing')).sort((a, b) => a - b);
+}
+async function addWriting(){
+  const L = writingMissing(), b = $('addW'); if(!L.length) return;
+  if(!(await ask('Add a writing task to ' + L.length + ' days (Day ' + L[0] + ' to Day ' + L[L.length - 1] + ') for IELTS 3?', 'Add'))) return;
+  if(b) b.disabled = true;
+  let n = 0;
+  try{
+    for(const d of L){
+      if(b) b.textContent = 'Adding day ' + d + '…';
+      const w = window.WRITING[d], T = dayOf(d).tasks.concat([{ id:'', kind:'writing', title:'Writing ' + w.task, details:w.prompt, link:'', groups:'IELTS 3', time:'15:00–17:00', data:w }]);
+      const r = await call('saveDay', { day:d, tasks:T }); if(!r.ok) throw new Error(r.msg || 'Not saved'); n++;
+    }
+  }catch(e){ toast('Stopped after ' + n + ' days. Press the button again.'); }
+  const keep = STATE.day; await loadData(true); STATE = { day: keep }; render(); if(n === L.length) toast(n + ' writing tasks added');
+}
 function setWords(i, txt){
   E(i).data.words = txt.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ w: a[0], p: a[1] || '', uz: a[2] || '', ex: a[3] || '' }));
 }
