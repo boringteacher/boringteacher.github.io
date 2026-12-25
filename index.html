@@ -20,6 +20,7 @@ body{margin:0;font:16px/1.55 Arial,Helvetica,sans-serif;color:var(--ink);backgro
 .nav.on{color:var(--red)}
 .nav.lb{background:var(--red);color:#fff}
 .nav.lb:hover{background:var(--red2)}
+@media(max-width:560px){.nav{font-size:13px;padding:10px 6px;white-space:nowrap}.top .in{gap:2px}}
 </style>
 </head>
 <body>
@@ -27,6 +28,7 @@ body{margin:0;font:16px/1.55 Arial,Helvetica,sans-serif;color:var(--ink);backgro
   <a class="mark" href="/">Boring<br>Teacher</a>
   <a class="nav on" href="/">Mock tests</a>
   <a class="nav" href="/me/">My page</a>
+  <a class="nav" href="/typing/">Typing</a>
   <a class="nav lb" href="/leaderboard/">Leaderboard</a>
 </div></header>
 
@@ -56,13 +58,13 @@ main{max-width:1040px;margin:0 auto;padding:22px 16px 60px;display:grid;grid-tem
 .top5 b{display:block}.top5 span{color:var(--ink2);font-size:13px}
 .top5 .sc{font-size:22px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
 .top5 .empty{color:var(--ink2);padding:14px 0}
-.full{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:6px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700}
+.top5 .row.more{display:none}.all .row.more{display:grid}
+.full{display:block;width:100%;border:0;font:inherit;cursor:pointer;text-align:center;margin-top:12px;padding:12px;border-radius:6px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700}
 </style>
   <section class="card top5" aria-labelledby="t5">
-    <h2 id="t5">Top 5 <a href="/leaderboard/">Full leaderboard →</a></h2>
+    <h2 id="t5">Last mock results <a href="/leaderboard/">All mocks &rarr;</a></h2>
     <p class="sub" id="t5sub">Listening + Reading, latest mock</p>
     <div id="t5list"><div class="empty">Loading…</div></div>
-    <a class="full" href="/leaderboard/">See every student and every skill</a>
   </section>
 
 <style>
@@ -74,6 +76,7 @@ main{max-width:1040px;margin:0 auto;padding:22px 16px 60px;display:grid;grid-tem
 .test:hover .go,.test:focus-visible .go{background:var(--red2)}
 .help{color:var(--ink2);font-size:13px;margin:16px 0 0}
 </style>
+  <div class="col">
   <section class="card tests" aria-labelledby="mt">
     <h2 id="mt">Choose a test</h2>
     <a class="test" href="/mock-22-12/">
@@ -90,9 +93,43 @@ main{max-width:1040px;margin:0 auto;padding:22px 16px 60px;display:grid;grid-tem
     </a>
     <p class="help">Questions about your login? Ask your teacher on Telegram: @boring_teacher</p>
   </section>
+  <section class="card type" aria-labelledby="ty">
+    <div><h2 id="ty">Typing contest</h2><p>One text, 60 seconds, a new text every day. Fast typing gives you more time to think in the computer test.</p><a class="go" href="/typing/">Start typing</a></div>
+    <div id="tyTop"></div>
+  </section>
+  </div>
+
+<style>
+.wide{grid-column:1/-1}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.picks{grid-template-columns:minmax(0,1fr)}}
+.pick{display:block;color:inherit;text-decoration:none;border-radius:8px}
+.pick .im{display:block;aspect-ratio:16/9;border-radius:8px;background:#22252d center/cover no-repeat;margin-bottom:8px}
+.pick .im.txt{background:#fbeff1;color:var(--red);display:grid;place-items:center;font-size:40px;font-weight:800}
+.pick small{display:block;color:var(--red);font-weight:700;font-size:13px}
+.pick b{display:block;line-height:1.3}.pick:hover b{text-decoration:underline}
+.pick span{color:var(--ink2);font-size:13px}
+.more1{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.more1 summary{font-weight:700;cursor:pointer;min-height:32px}
+.more1 h3{font-size:16px;margin:16px 0 4px}.more1 ul{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}@media(max-width:700px){.more1 ul{columns:1}}
+.more1 li{break-inside:avoid;padding:5px 0;font-size:15px}.more1 li a{color:var(--ink)}.more1 li span{color:var(--ink2);font-size:13px}
+.col{display:grid;gap:20px}
+.type{display:grid;gap:14px;padding:22px;background:radial-gradient(60% 130% at 24% 100%,#77512a,transparent 70%),#1f242e;color:#f6ecd9;border:0}
+.type h2{font-size:26px;display:block}.type p{margin:0 0 14px;max-width:46ch}
+.type .go{display:inline-block;background:var(--red);color:#fff;font-weight:700;padding:12px 20px;border-radius:6px;text-decoration:none}.type .go:hover{background:var(--red2)}
+.type .r{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;padding:7px 0;border-top:1px solid rgba(246,236,217,.22)}.type .r:first-child{border:0}
+</style>
+  <section class="card wide" aria-labelledby="us">
+    <h2 id="us">Useful today</h2>
+    <p class="sub">New videos and an article every day.</p>
+    <div class="picks" id="picks"></div>
+    <details class="more1"><summary>More videos and articles</summary><div id="lib"></div></details>
+  </section>
+
 </main>
 
 <script src="/mocks.js"></script>
+<script src="/writing/content.js"></script>
+<script src="/writing/library.js"></script>
 <script>
 {
 const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec?action=leaderboard';
@@ -108,13 +145,31 @@ fetch(API).then(r => r.json()).then(d => {
     const v = Math.round(Number(r.lb) + Number(r.rb)) / 2, t = Number(r.l) + Number(r.r), c = best.get(r.id);
     if(!c || v > c.v || (v === c.v && t > c.t)) best.set(r.id, { r, v, t });
   });
-  const list = [...best.values()].sort((a, b) => b.v - a.v || b.t - a.t).slice(0, 5);
-  if(latest) $('t5sub').textContent = 'Listening + Reading · ' + latest;
+  const list = [...best.values()].sort((a, b) => b.v - a.v || b.t - a.t || a.r.n.localeCompare(b.r.n));
+  if(latest) $('t5sub').textContent = latest + ' · Listening + Reading · ' + list.length + (list.length === 1 ? ' student' : ' students');
   if(!list.length){ $('t5list').innerHTML = '<div class="empty">No results yet. Be the first on the board!</div>'; return; }
-  let place = 0, prev = '';
+  let place = 0, prev = ''; const N = 10;
   $('t5list').innerHTML = list.map((x, i) => { const k = x.v + '|' + x.t; if(k !== prev){ place = i + 1; prev = k; }
-    return `<div class="row"><div class="medal m${place}">${place}</div><div><b>${esc(x.r.n)}</b><span>${esc(x.r.g)}</span></div><div class="sc">${x.v.toFixed(1)}</div></div>`; }).join('');
+    return `<div class="row ${i >= N ? 'more' : ''}"><div class="medal m${place}">${place}</div><div><b>${esc(x.r.n)}</b><span>${esc(x.r.g)} · L ${Number(x.r.lb).toFixed(1)} · R ${Number(x.r.rb).toFixed(1)}</span></div><div class="sc">${x.v.toFixed(1)}</div></div>`; }).join('')
+    + (list.length > N ? `<button class="full" id="t5more" type="button">Show all ${list.length} results</button>` : '');
+  if($('t5more')) $('t5more').onclick = () => { $('t5list').classList.add('all'); $('t5more').remove(); };
 }).catch(() => { $('t5list').innerHTML = '<div class="empty">The leaderboard could not load right now.</div>'; });
+
+/* ---------- useful today: the day's topic (never a later day), one listening, one skill ---------- */
+const now = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10), n = Math.round((Date.parse(now) - Date.parse('2026-12-21')) / 86400000) + 1;
+const C = window.CONTENT || {}, LB = window.LIBRARY || { listening:[], skills:[] };
+const clean = t => String(t).replace(/\s*\([^()]*your Day \d+[^()]*\)/, ''), url = x => x.yt ? 'https://www.youtube.com/watch?v=' + x.yt : x.u;
+const open = Object.keys(C).map(Number).filter(d => d <= n).sort((a, b) => b - a), day = open.length ? open[0] === n ? n : open[Math.abs(n) % open.length] : 0;
+const P = [];
+if(day) for(const x of C[day].links) P.push([x, x.yt ? 'Topic: ' + C[day].title.split(':')[0] : 'Article to read']);
+if(LB.listening.length) P.push([LB.listening[Math.abs(n) % LB.listening.length], 'Listening practice']);
+if(LB.skills.length) P.push([LB.skills[Math.abs(n) % LB.skills.length], 'Exam skills']);
+const by = x => [x.src, x.min ? x.min + ' min' : ''].filter(Boolean).join(' · ');
+$('picks').innerHTML = P.map(([x, k]) => `<a class="pick" href="${esc(url(x))}" target="_blank" rel="noopener"><span class="im ${x.yt ? '' : 'txt'}" ${x.yt ? `style="background-image:url(https://i.ytimg.com/vi/${esc(x.yt)}/mqdefault.jpg)"` : 'aria-hidden="true"'}>${x.yt ? '' : 'Aa'}</span><small>${esc(k)}</small><b>${esc(clean(x.t))}</b><span>${esc(by(x))}</span></a>`).join('');
+const ul = L => '<ul>' + L.map(x => `<li><a href="${esc(url(x))}" target="_blank" rel="noopener">${esc(clean(x.t))}</a><br><span>${esc(by(x))}</span></li>`).join('') + '</ul>';
+$('lib').innerHTML = [['Exam skills', LB.skills], ['Listening practice', LB.listening], ['Writing topics and Task 1 lessons', open.flatMap(d => C[d].links)]].filter(x => x[1].length).map(x => `<h3>${x[0]}</h3>${ul(x[1])}`).join('');
+fetch(API.replace('leaderboard', 'typing')).then(r => r.json()).then(d => { if(!d.ok) return; const L = d.today.length ? d.today : d.best;
+  $('tyTop').innerHTML = L.length ? `<p style="margin:0 0 4px"><b>${d.today.length ? 'Best today' : 'Best so far'}</b></p>` + L.slice(0, 3).map((x, i) => `<div class="r"><b>${i + 1}</b><div>${esc(x.n)}</div><b>${esc(x.wpm)} wpm</b></div>`).join('') : '<p>Nobody has typed today yet. Be the first!</p>'; }).catch(() => {});
 }
 </script>
 </body>
