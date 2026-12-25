@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boring Teacher — Typing</title>
+<meta name="description" content="Practise typing for the computer-delivered IELTS test and join the daily typing contest.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root{--red:#E31837;--red2:#b8122b;--ink:#16181d;--ink2:#5b6270;--line:#e6e7eb;--bg:#f5f5f6;--gold:#c99a1b;--silver:#8d949e;--bronze:#b06b37}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+.hidden{display:none!important}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+.mark{font:800 18px/.95 Arial,Helvetica,sans-serif;color:var(--red);letter-spacing:-.3px;text-decoration:none;margin-right:auto}
+.nav{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.nav:hover{background:var(--bg)}.nav.on{color:var(--red)}
+@media(max-width:560px){.nav{font-size:13px;padding:10px 6px}.top .in{gap:2px}}
+/* the desk */
+#stage{--paper:#f6ecd9;--dim:#a3a7b1;--desk:#1c2029;--desk2:#232833;--rail:#8fa6c4;--bad:#ff8d84;position:relative;height:max(470px,calc(100vh - 150px));background:radial-gradient(120% 90% at 50% 40%,var(--desk2),var(--desk));color:var(--paper);overflow:hidden;cursor:text;user-select:none;-webkit-user-select:none}
+#stage.day{--paper:#1d2330;--dim:#6a6f7a;--desk:#e9e3d6;--desk2:#f7f2e7;--rail:#7b879b;--bad:#b3121d}
+#stage:fullscreen{height:100vh}
+.bar{position:absolute;inset:0 0 auto 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 16px;z-index:4;font-size:14px}
+.bar button{font:700 14px Arial,Helvetica,sans-serif;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;min-height:40px;padding:0 12px;cursor:pointer}
+.bar button:hover{border-color:currentColor}
+.bar button.on{background:var(--red);color:#fff}
+.bar .gap{margin-left:auto}
+#stage.busy .bar button{opacity:.35}#stage.busy .bar button:hover{opacity:1}
+.nums{position:absolute;top:66px;left:0;right:0;text-align:center;font:400 22px 'Courier Prime','Courier New',monospace;z-index:3;font-variant-numeric:tabular-nums;color:var(--paper);white-space:pre}
+@media(max-width:600px){#bSmall,#bBig{display:none}.bar{padding:8px}.bar button{padding:0 9px}.bar .gap,#bLight{margin-left:0}.nums{top:104px}}
+#lamp{position:absolute;left:0;width:1500px;height:760px;margin-left:-750px;pointer-events:none;background:conic-gradient(from -74deg at 50% 100%,transparent 0deg,rgba(226,140,48,.14) 18deg,rgba(236,150,56,.42) 48deg,rgba(236,150,56,.5) 74deg,rgba(236,150,56,.42) 100deg,rgba(226,140,48,.14) 130deg,transparent 148deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at 50% 100%,#000 0,rgba(0,0,0,.65) 34%,transparent 78%);mask-image:radial-gradient(circle at 50% 100%,#000 0,rgba(0,0,0,.65) 34%,transparent 78%)}
+#stage.day #lamp{opacity:.45}
+#lines{position:absolute;left:0;right:0;font-family:'Courier Prime','Courier New',monospace;white-space:pre}
+.ln{position:absolute;transition:transform .22s ease-out,opacity .22s;line-height:1.2}
+.ln i{font-style:normal;color:var(--dim)}
+.ln i.y{color:var(--paper)}.ln i.x{color:var(--bad);text-decoration:underline;text-underline-offset:.18em}
+.ln i.x.sp{background:var(--bad);opacity:.7}
+#rail{position:absolute;left:0;right:0;height:5px;background:linear-gradient(var(--desk),var(--rail) 45%,var(--desk));pointer-events:none}
+#car{position:absolute;left:0;width:64px;height:24px;margin:-10px 0 0 -32px;border-radius:9px 9px 7px 7px;background:linear-gradient(#574a5c,#2c2431);box-shadow:0 5px 12px rgba(0,0,0,.35);pointer-events:none}
+#car::before{content:"";position:absolute;left:50%;top:-6px;width:18px;height:3px;margin-left:-9px;background:#c9d3e2;border-radius:2px;box-shadow:0 4px 0 -1px #6f6377}
+#car::after{content:"";position:absolute;left:10px;top:10px;width:5px;height:5px;border-radius:50%;background:#e9f3ff;box-shadow:9px 0 0 #f3b7a2,18px 0 0 #7c7186}
+.mv{transition:transform .07s linear}.mv.ret{transition:transform .28s cubic-bezier(.4,0,.3,1)}
+#hint{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:15px;padding:0 16px;color:var(--paper);z-index:3}
+#inp{position:absolute;left:50%;top:60%;width:2px;height:2px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+.panel{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(14,17,23,.72);padding:16px;overflow:auto;cursor:default}
+.box{background:#fff;color:var(--ink);border-radius:12px;padding:22px;width:100%;max-width:430px;user-select:text;-webkit-user-select:text}
+.box h2{margin:0 0 6px;font-size:22px}.box p{margin:0 0 12px}
+.big{display:flex;gap:28px;margin:8px 0 12px}.big div{font-size:14px;color:var(--ink2)}.big b{display:block;font-size:44px;line-height:1.05;color:var(--red);font-variant-numeric:tabular-nums}
+.box label{display:block;font-weight:700;margin:10px 0 4px}.box input{width:100%;font-size:16px;padding:11px;border:1px solid #c9ccd3;border-radius:8px}
+.btn{font:700 16px Arial,Helvetica,sans-serif;border:0;border-radius:8px;min-height:46px;padding:0 18px;cursor:pointer;background:var(--red);color:#fff}.btn:hover{background:var(--red2)}
+.btn.light{background:#eceef1;color:var(--ink)}.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.err{color:#b3121d;min-height:1.5em;margin-top:8px}
+main{max-width:1040px;margin:0 auto;padding:22px 16px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h2{margin:0 0 2px;font-size:20px}.sub{color:var(--ink2);font-size:14px;margin:0 0 10px}
+.r{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}
+.r.me{background:#fdeef0;border-radius:8px}.r b{display:block}.r span{color:var(--ink2);font-size:13px}
+.r .sc{font-size:22px;font-weight:800;color:var(--red);text-align:right;font-variant-numeric:tabular-nums}.r .sc span{display:block;font-weight:400;font-size:12px}
+.medal{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:#eef0f3;color:var(--ink2)}
+.m1{background:var(--gold);color:#fff}.m2{background:var(--silver);color:#fff}.m3{background:var(--bronze);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="/">Boring<br>Teacher</a>
+  <a class="nav" href="/">Mock tests</a>
+  <a class="nav" href="/me/">My page</a>
+  <a class="nav on" href="/typing/" aria-current="page">Typing</a>
+  <a class="nav" href="/leaderboard/">Leaderboard</a>
+</div></header>
+
+<div id="stage">
+  <div id="lamp" class="mv"></div>
+  <div class="bar" id="bar">
+    <button data-m="contest" class="on">Contest</button><button data-m="practice">Practice</button><button data-m="free">Free page</button>
+    <button class="gap" id="bSmall" aria-label="Smaller letters">A−</button><button id="bBig" aria-label="Bigger letters">A+</button>
+    <button id="bLight">Light on</button><button id="bSound">Sound off</button><button id="bFull">Full screen</button>
+  </div>
+  <div class="nums" id="nums" aria-live="off"></div>
+  <div id="lines" aria-hidden="true"></div>
+  <div id="rail"></div><div id="car" class="mv"></div>
+  <textarea id="inp" aria-label="Type here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div id="hint"></div>
+  <div class="panel hidden" id="panel"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+</div>
+
+<main>
+  <section class="card"><h2>Today's contest</h2><p class="sub" id="tSub">Everybody types the same text. Your best try counts. A new text comes every day.</p><div id="tList"><p class="sub">Loading…</p></div></section>
+  <section class="card"><h2>Best of all days</h2><p class="sub">Words per minute, with 90% accuracy or more.</p><div id="bList"><p class="sub">Loading…</p></div></section>
+</main>
+
+<script src="/typing/texts.js"></script>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get = k => { try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }, put = (k, v) => { try{ v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const T = window.TYPING, LIMIT = 60;
+const day = () => new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
+const dayNo = d => Math.round(Date.parse(d + 'T00:00:00Z') / 86400000);
+const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
+let CRED = get('bt_me'), MODE = TOUCH ? 'practice' : 'contest', S = null, pIdx = Math.floor(Math.random() * T.length), sound = get('bt_ty_sound') !== false, size = get('bt_ty_size') || 0;
+
+/* ---------- typewriter sounds, made in the browser ---------- */
+let AC = null, NB = null;
+function audio(){
+  if(!sound) return null;
+  try{ if(!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NB.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if(AC.state === 'suspended') AC.resume(); }catch(e){ return null; }
+  return AC;
+}
+function hit(at, f, q, dur, vol){ const n = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = NB; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + dur); n.connect(b).connect(g).connect(AC.destination); n.start(at, Math.random() * .8, dur + .02); }
+function tone(at, f, f2, dur, vol, type){ const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f2, at + dur); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + dur); o.connect(g).connect(AC.destination); o.start(at); o.stop(at + dur + .02); }
+const SND = {
+  key(){ const t = AC.currentTime, r = .92 + Math.random() * .16; hit(t, 3100 * r, 1.1, .028, .5); hit(t + .004, 1250 * r, 2.2, .05, .38); tone(t, 190 * r, 85, .055, .22); hit(t + .055, 2300 * r, 1.6, .018, .09); },
+  space(){ const t = AC.currentTime, r = .95 + Math.random() * .1; hit(t, 850 * r, 1.4, .06, .42); tone(t, 125 * r, 62, .08, .3); hit(t + .06, 1500 * r, 1.5, .02, .1); },
+  bad(){ const t = AC.currentTime; hit(t, 480, 1.6, .06, .5); tone(t, 105, 70, .09, .3); },
+  back(){ const t = AC.currentTime; hit(t, 1800, 2.6, .025, .28); hit(t + .03, 1100, 2, .03, .2); },
+  ret(){ const t = AC.currentTime; for(let i = 0; i < 9; i++) hit(t + i * .026, 2500 + i * 70, 3.5, .014, .16); hit(t + .26, 620, 1.3, .08, .55); tone(t + .26, 115, 58, .1, .32); },
+  bell(){ const t = AC.currentTime; tone(t, 2093, 2089, .9, .11); tone(t, 4310, 4300, .45, .04); },
+};
+function play(k){ if(audio()) try{ SND[k](); }catch(e){} }
+
+/* ---------- lines on the paper ---------- */
+let G = {};
+function measure(){
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, fs = Math.max(15, Math.min(34, (W < 600 ? 19 : 26) + size * 3));
+  $('lines').style.fontSize = fs + 'px';
+  const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden'; p.textContent = 'x'.repeat(50); $('lines').appendChild(p); const cw = p.getBoundingClientRect().width / 50; p.remove();
+  const cols = Math.max(16, Math.min(58, Math.floor((W - (W < 600 ? 32 : 90)) / cw)));
+  G = { cw, cols, left: Math.round((W - cols * cw) / 2), lh: fs * 1.75, fs, rail: Math.round(H * .57) };
+  $('rail').style.top = G.rail + 'px'; $('car').style.top = G.rail + 'px'; $('lamp').style.top = (G.rail - 760) + 'px';
+}
+function wrap(txt, cols){ // every line keeps its last space, so the lines joined together are the text again
+  const out = []; let l = '';
+  for(const par of txt.split('\n').map((x, i, a) => i < a.length - 1 ? x + '\n' : x)){
+    l = '';
+    for(const w of par.match(/[^ ]* ?/g).filter(Boolean)){ let x = w; if(l && (l + x).trimEnd().length > cols){ out.push(l); l = ''; } while(x.length > cols + 1){ out.push(x.slice(0, cols)); x = x.slice(cols); } l += x; }
+    out.push(l);
+  }
+  return out;
+}
+function layout(){
+  measure(); S.lines = wrap(MODE === 'free' ? S.typed : S.text, G.cols); let n = 0; S.start = S.lines.map(l => { const a = n; n += l.length; return a; });
+  $('lines').innerHTML = S.lines.map(l => '<div class="ln">' + [...l].map(c => `<i>${c === '\n' ? ' ' : esc(c)}</i>`).join('') + '</div>').join('');
+  S.els = [...$('lines').children].map(d => [...d.children]); S.cur = -1; for(let i = 0; i < (MODE === 'free' ? S.typed.length : S.text.length); i++) paint(i); place(true);
+}
+function lineOf(p){ let i = S.start.length - 1; while(i > 0 && S.start[i] > p) i--; return i; }
+function paint(i){
+  const L = lineOf(i), e = S.els[L] && S.els[L][i - S.start[L]]; if(!e) return;
+  const c = S.typed[i]; e.className = c === undefined ? '' : MODE === 'free' || c === S.text[i] ? 'y' : 'x' + (S.text[i] === ' ' ? ' sp' : '');
+}
+function place(force){
+  const p = S.typed.length, L = lineOf(p), col = p - S.start[L], ret = L !== S.cur;
+  if(ret || force){ S.cur = L;
+    [...$('lines').children].forEach((d, i) => { const k = i - L, y = G.rail + (k <= 0 ? (k - 1) * G.lh + G.fs * .12 : k * G.lh - G.fs * .35); d.style.transform = `translate(${G.left}px,${y}px)`; d.style.opacity = k < -5 || k > 3 ? 0 : k < 0 ? Math.max(.35, 1 + k * .16) : k > 0 ? .85 : 1; }); }
+  const x = G.left + (col + .5) * G.cw;
+  for(const id of ['car', 'lamp']){ $(id).classList.toggle('ret', ret); $(id).style.transform = `translateX(${x}px)`; }
+  return ret;
+}
+
+/* ---------- one try ---------- */
+function start(){
+  const text = MODE === 'free' ? '' : MODE === 'contest' ? T[dayNo(day()) % T.length] : T[pIdx % T.length];
+  S = { text, day: day(), typed: MODE === 'free' ? (get('bt_ty_free') || '') : '', keys: 0, good: 0, t0: 0, over: false };
+  $('inp').value = S.typed; $('panel').classList.add('hidden'); $('stage').classList.remove('busy'); layout(); nums(); hint();
+  document.querySelectorAll('#bar [data-m]').forEach(b => { b.classList.toggle('on', b.dataset.m === MODE); b.setAttribute('aria-pressed', b.dataset.m === MODE); });
+}
+function secs(){ return S.t0 ? Math.min(LIMIT, (performance.now() - S.t0) / 1000) : 0; }
+function right(){ let n = 0; for(let i = 0; i < S.typed.length; i++) if(S.typed[i] === S.text[i]) n++; return n; }
+function nums(){
+  if(MODE === 'free'){ const w = (S.typed.match(/\S+/g) || []).length; $('nums').textContent = w + (w === 1 ? ' word' : ' words'); return; }
+  const s = secs(); $('nums').textContent = Math.ceil(LIMIT - s) + ' s' + (s > 3 ? '   ' + Math.round(right() / 5 / (s / 60)) + ' wpm' : '');
+}
+function hint(){
+  const f = document.activeElement === $('inp');
+  $('hint').textContent = !f ? 'Click here, then type.' : S.t0 && MODE !== 'free' ? '' : MODE === 'contest' ? (CRED ? 'Contest: ' + CRED.name + '. The clock starts with your first letter. Esc: start again.' : 'Contest: the clock starts with your first letter. You log in after your try. Esc: start again.')
+    : MODE === 'practice' ? 'Practice: 60 seconds, nothing is saved. Esc: another text.' : S.typed ? '' : 'Write anything you want. It stays only on this computer.';
+}
+const norm = s => s.replace(/[\u2018\u2019\u02bb\u02bc\u0060\u00b4]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\r/g, '');
+$('inp').addEventListener('input', () => {
+  if(!S || S.over) return;
+  let v = norm($('inp').value); const old = S.typed;
+  if(MODE === 'free'){
+    if(v === old) return; S.typed = v; const ends = v.length < old.length ? 'back' : /\n$/.test(v) ? '' : / $/.test(v) ? 'space' : 'key', L = S.lines.length;
+    layout(); if(S.lines.length > L){ play('ret'); $('car').classList.add('ret'); $('lamp').classList.add('ret'); } else if(ends) play(ends);
+    put('bt_ty_free', v.slice(0, 50000)); nums(); hint(); return;
+  }
+  v = v.replace(/\n/g, ' ');
+  if(v.length > old.length + 1 && !TOUCH || v.length > old.length && !v.startsWith(old)){ $('inp').value = old; return; } // only one new letter at a time, at the end
+  v = v.slice(0, S.text.length);
+  if(v === old){ $('inp').value = v; return; }
+  if(!S.t0){ S.t0 = performance.now(); $('stage').classList.add('busy'); hint(); }
+  if(secs() >= LIMIT) return finish();
+  S.typed = v; $('inp').value = v;
+  if(v.length > old.length){
+    let ok = true; for(let i = old.length; i < v.length; i++){ S.keys++; if(v[i] === S.text[i]) S.good++; else ok = false; paint(i); }
+    const L = S.cur, ret = place(); const left = S.lines[S.cur].length - (v.length - S.start[S.cur]);
+    if(ret && S.cur > L) play('ret'); else { play(!ok ? 'bad' : v.endsWith(' ') ? 'space' : 'key'); if(left === 6 && S.cur < S.lines.length - 1) play('bell'); }
+    if(v.length >= S.text.length) return finish();
+  } else { for(let i = v.length; i < old.length; i++) paint(i); place(); play('back'); }
+  nums();
+});
+const end = () => { const i = $('inp'), n = i.value.length; if(i.selectionStart !== n) i.setSelectionRange(n, n); };
+$('inp').addEventListener('keydown', e => { if(e.key === 'Escape'){ if(MODE === 'practice') pIdx++; if(MODE !== 'free') start(); } if(/^(Arrow|Home|End|Page)/.test(e.key)){ e.preventDefault(); } end(); if(e.repeat && MODE !== 'free' && e.key !== 'Backspace') e.preventDefault(); });
+$('inp').addEventListener('paste', e => e.preventDefault()); $('inp').addEventListener('drop', e => e.preventDefault());
+$('inp').addEventListener('focus', () => { end(); hint(); }); $('inp').addEventListener('blur', () => S && hint());
+setInterval(() => { if(S && S.t0 && !S.over && MODE !== 'free'){ nums(); if(secs() >= LIMIT) finish(); } }, 100);
+
+let LAST = null;
+function finish(){
+  if(S.over) return; S.over = true; const s = Math.max(1, secs()), wpm = Math.round(right() / 5 / (s / 60)), acc = S.keys ? Math.round(100 * S.good / S.keys) : 0;
+  $('inp').blur(); $('stage').classList.remove('busy'); $('nums').textContent = ''; $('hint').textContent = ''; setTimeout(() => play('bell'), 60);
+  LAST = { wpm, acc, day: S.day, mode: MODE }; result();
+  if(MODE === 'contest' && acc >= 90 && wpm > 0){ if(CRED) send(); else loginForm(); }
+}
+function result(){
+  const { wpm, acc, mode } = LAST, m = wpm ? Math.round(250 / wpm) : 0;
+  $('box').innerHTML = `<h2>${mode === 'contest' ? 'Your contest result' : 'Your result'}</h2><div class="big"><div><b>${wpm}</b>words per minute</div><div><b>${acc}%</b>accuracy</div></div>
+    ${wpm >= 5 ? `<p>At this speed, typing 250 words takes about ${m} ${m === 1 ? 'minute' : 'minutes'}. In the exam you have 40 minutes for Task 2, and you need time to think too.</p>` : ''}
+    <div id="msg" aria-live="polite">${mode === 'contest' && acc < 90 ? '<p><b>Not on the board:</b> the contest needs 90% accuracy. Type a little slower and try again.</p>' : ''}</div>
+    <div class="row2"><button class="btn" id="again">Try again</button>${mode === 'practice' ? '<button class="btn light" id="next">Another text</button>' : ''}</div>`;
+  $('panel').classList.remove('hidden');
+  $('again').onclick = () => { start(); $('inp').focus(); }; if($('next')) $('next').onclick = () => { pIdx++; start(); $('inp').focus(); };
+  setTimeout(() => { if($('again') && !$('lName')) $('again').focus(); }, 900); // not at once: the student may still be typing
+}
+function loginForm(err){
+  $('msg').innerHTML = `<form id="lf"><b>Log in to put this result on the board</b><label for="lName">Full name</label><input id="lName" autocomplete="name" required><label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required><div class="err" role="alert">${esc(err || '')}</div><button class="btn" id="lBtn">Save my result</button></form>`;
+  $('again').classList.add('light'); $('lf').onsubmit = e => { e.preventDefault(); CRED = { name: $('lName').value.trim(), pin: $('lPin').value.trim(), fresh: 1 }; send(); };
+}
+async function send(){
+  const c = CRED, r0 = LAST; if($('lBtn')) $('lBtn').disabled = true; else $('msg').innerHTML = '<p>Saving…</p>';
+  let r; try{ r = await (await fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action:'typing', name: c.name, pin: c.pin, wpm: r0.wpm, acc: r0.acc, day: r0.day }) })).json(); }catch(e){}
+  if(LAST !== r0 || !$('msg')) return;
+  if(!r){ CRED = c.fresh ? null : c; $('msg').innerHTML = '<p><b>Not saved:</b> no connection. <button class="btn light" id="re">Save again</button></p>'; $('re').onclick = () => { CRED = c; send(); }; return; }
+  if(!r.ok){ if(/PIN/.test(r.msg || '')){ CRED = null; put('bt_me', null); return loginForm(r.msg); } $('msg').innerHTML = `<p><b>${esc(r.msg || 'Not saved.')}</b></p>`; return; }
+  if(c.fresh){ delete c.fresh; put('bt_me', c); }
+  board(r); const i = r.today.findIndex(x => x.me), me = r.today[i];
+  $('msg').innerHTML = me ? `<p><b>Saved. Place ${ranks(r.today)[i]} of ${r.today.length} today.</b>${me.wpm > r0.wpm ? ' Your best today is ' + me.wpm + '.' : ''}</p>` : '<p><b>Saved.</b></p>';
+}
+const ranks = L => { let p = 0, k0 = ''; return L.map((x, i) => { const k = x.wpm + '|' + x.acc; if(k !== k0){ p = i + 1; k0 = k; } return p; }); };
+function board(d){
+  const h = (L, empty) => { const P = ranks(L); return L.length ? L.map((x, i) => `<div class="r ${x.me ? 'me' : ''}"><div class="medal ${P[i] <= 3 ? 'm' + P[i] : ''}">${P[i]}</div><div><b>${esc(x.n)}${x.me ? ' (you)' : ''}</b><span>${esc(x.g)}</span></div><div class="sc">${esc(x.wpm)}<span>${esc(x.acc)}% accuracy</span></div></div>`).join('') : `<p>${empty}</p>`; };
+  $('tList').innerHTML = h(d.today, 'Nobody has typed today yet. Be the first!'); $('bList').innerHTML = h(d.best, 'No results yet.');
+}
+fetch(API + '?action=typing').then(r => r.json()).then(d => { if(!d.ok) throw 0; if(!LAST) board(d); }).catch(() => { $('tList').innerHTML = $('bList').innerHTML = '<p>The board could not load right now.</p>'; });
+
+/* ---------- buttons ---------- */
+$('bar').addEventListener('mousedown', e => { if(e.target.closest('button')) e.preventDefault(); });
+$('bar').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(!b) return;
+  MODE = b.dataset.m; start(); $('inp').focus();
+  if(MODE === 'contest' && TOUCH){ $('inp').blur(); $('box').innerHTML = '<h2>Use a computer</h2><p>The contest needs a real keyboard, so that it is fair for everybody. You can still use Practice here.</p><button class="btn" id="ok">Practice</button>'; $('panel').classList.remove('hidden'); $('ok').onclick = () => { MODE = 'practice'; start(); }; } });
+$('stage').addEventListener('click', e => { if(!e.target.closest('button,.panel')) $('inp').focus(); });
+const resize = d => { size = Math.max(-3, Math.min(3, size + d)); put('bt_ty_size', size); layout(); $('inp').focus(); };
+$('bSmall').onclick = () => resize(-1); $('bBig').onclick = () => resize(1);
+const lab = () => { $('bSound').textContent = sound ? 'Sound off' : 'Sound on'; $('bLight').textContent = $('stage').classList.contains('day') ? 'Light off' : 'Light on'; };
+$('bSound').onclick = () => { sound = !sound; put('bt_ty_sound', sound); lab(); play('key'); $('inp').focus(); };
+$('bLight').onclick = () => { put('bt_ty_day', $('stage').classList.toggle('day')); lab(); $('inp').focus(); };
+$('bFull').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen && $('stage').requestFullscreen().catch(() => {}); $('inp').focus(); };
+document.addEventListener('fullscreenchange', () => { $('bFull').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; });
+if(!document.fullscreenEnabled) $('bFull').classList.add('hidden');
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && !S.over && layout(), 120); });
+if(get('bt_ty_day')) $('stage').classList.add('day');
+lab(); start(); if(!TOUCH) $('inp').focus();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => S && !S.over && layout());
+}
+</script>
+</body>
+</html>
