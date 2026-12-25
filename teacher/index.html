@@ -333,6 +333,7 @@ function taskEditor(t, i, mocks){
   if(t.kind === 'writing') extra = `<div class="grid2"><div><label>Task</label><select onchange="E(${i}).data.task=this.value;E(${i}).data.min=this.value==='Task 1'?150:250"><option ${d.task === 'Task 1' ? 'selected' : ''}>Task 1</option><option ${d.task !== 'Task 1' ? 'selected' : ''}>Task 2</option></select></div>
     <div><label>Minimum words</label><input type="number" value="${esc(d.min || 250)}" oninput="E(${i}).data.min=Number(this.value)"></div></div>
     <label>Question (what the student sees)</label><textarea rows="3" oninput="E(${i}).data.prompt=this.value;E(${i}).details=this.value">${esc(d.prompt || '')}</textarea>
+    <label>Timer</label><select onchange="E(${i}).data.timer=this.value"><option value="off" ${wTimed(d) ? '' : 'selected'}>No timer: plan and write calmly</option><option value="on" ${wTimed(d) ? 'selected' : ''}>With timer (Task 1: 20 minutes, Task 2: 40 minutes)</option></select>
     <label>Chart or picture (students see it next to the writing box)</label>
     <div class="row"><label class="btn ${d.file ? 'light' : 'dark'}" style="margin:0;cursor:pointer">${d.file ? 'Change the file' : 'Insert a file'}<input type="file" accept="image/*,application/pdf,.pdf" style="position:absolute;width:1px;height:1px;opacity:0" onchange="insertFile(${i}, this.files[0])"></label>
       ${d.file ? `<span>${esc(d.file.n)}</span><button class="btn light" type="button" onclick="showFile('${esc(t.id)}', this)">Show</button><button class="btn light" type="button" onclick="delete E(${i}).data.file;render()">Remove</button>` : '<span class="muted">A picture (JPG, PNG) or a PDF.</span>'}</div><div class="fview" id="fv-${esc(t.id)}"></div>
@@ -350,6 +351,7 @@ function taskEditor(t, i, mocks){
     ${extra}</div>`;
 }
 function E(i){ return STATE.edit.tasks[i]; }
+function wTimed(d){ return d.timer === 'on' || (d.timer !== 'off' && STATE.edit.day >= 12); } // same rule as on the student page
 function loadPdf(){ return window.pdfjsLib ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(); }; s.onerror = no; document.head.appendChild(s); }); }
 function askPage(n){ return new Promise(res => { const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:16px';
   w.innerHTML = `<div style="background:#fff;border-radius:12px;padding:20px;max-width:360px"><p style="margin:0 0 10px"><b>This PDF has ${n} pages.</b> Which page do you want to insert?</p><input id="pgN" type="number" min="1" max="${n}" value="1"><div class="row" style="margin-top:12px"><button class="btn light" id="pgC">Cancel</button><button class="btn red" id="pgY">Insert</button></div></div>`;
