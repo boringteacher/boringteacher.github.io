@@ -90,14 +90,15 @@ table.dt th{background:var(--bg)}
 .lb .sc{font-size:20px;font-weight:800;color:var(--red)}
 .muted{color:var(--ink2)}.hidden{display:none!important}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;z-index:70}
-@media(max-width:480px){.nav{font-size:13px;padding:10px 6px;white-space:nowrap}}
+@media(max-width:480px){.nav{font-size:13px;padding:10px 6px;white-space:nowrap}.nav.home{display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <a class="mark" href="/">Boring<br>Teacher</a>
-  <a class="nav" href="/">Mock tests</a>
+  <a class="nav home" href="/">Mock tests</a>
   <a class="nav on" href="/me/">My page</a>
+  <a class="nav" href="/typing/">Typing</a>
   <a class="nav" href="/leaderboard/">Leaderboard</a>
   <button class="nav hidden" id="outBtn" onclick="logout()">Log out</button>
 </div></header>
@@ -238,7 +239,19 @@ function vToday(){
   if(t <= 25) h += `<div class="card"><h2>Today · Day ${t}</h2><p class="sub">${fmtDate(day.date)} · ${dt.filter(x => x.done).length} of ${dt.length} done</p>
     ${day.tasks.length ? byTime(day.tasks).map(k => taskRow(k, 0, true)).join('') : '<p class="muted">No tasks today. Rest!</p>'}</div>`;
   if(missed.length) h += `<div class="card"><h2>Catch up</h2><p class="sub">Tasks from earlier days you have not finished yet.</p>${missed.map(k => taskRow(k, k.day)).join('')}</div>`;
-  $('view').innerHTML = h;
+  $('view').innerHTML = `<div id="dayB"></div>` + h; dayBoard();
+  const c = $('view').children; if(c[1] && t <= 25) $('view').insertBefore(c[1], c[0]);
+}
+/* the group's board for one day: right answers in listening and reading, then tasks done */
+function dayBoard(n){
+  const B = ME.dayBoard || {}, days = Object.keys(B).map(Number).sort((a, b) => a - b), box = $('dayB'); if(!days.length || !box) return;
+  n = days.includes(n) ? n : days[days.length - 1]; const i = days.indexOf(n), L = B[n], on = L.filter(x => x.done || x.c), off = L.length - on.length; let place = 0, prev = '';
+  box.innerHTML = `<div class="card lb"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">${n === ME.today ? "Today's leaderboard" : 'Day ' + n + ' leaderboard'}</h2>
+    <div style="display:flex;gap:6px"><button class="btn light" style="padding:0 14px" aria-label="Day before" ${i ? '' : 'disabled'} onclick="dayBoard(${days[i - 1]})">&larr;</button><button class="btn light" style="padding:0 14px" aria-label="Next day" ${i < days.length - 1 ? '' : 'disabled'} onclick="dayBoard(${days[i + 1]})">&rarr;</button></div></div>
+    <p class="sub">${esc(ME.group)} · right answers in the day's listening and reading, first try</p>
+    ${on.map((x, j) => { const k = x.c + '|' + x.done; if(k !== prev){ place = j + 1; prev = k; }
+      return `<div class="row ${x.me ? 'me' : ''}"><div class="medal ${place <= 3 ? 'm' + place : ''}">${place}</div><div><b>${esc(x.n)}${x.me ? ' (you)' : ''}</b><br><span class="muted" style="font-size:13px">${x.done} of ${x.all} tasks done</span></div><div class="sc">${x.c}${x.of ? `<span class="muted" style="font-size:13px;font-weight:400"> / ${x.of}</span>` : ''}</div></div>`; }).join('') || '<p class="muted">Nobody has finished a task yet. Be the first!</p>'}
+    ${on.length && off ? `<p class="muted" style="margin:10px 0 0;font-size:14px">${off} ${off === 1 ? 'student has' : 'students have'} not started yet.</p>` : ''}</div>`;
 }
 function vPlan(){
   $('view').innerHTML = `<div class="days">${ME.days.map(x => {
