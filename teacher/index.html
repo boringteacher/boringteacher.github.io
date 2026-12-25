@@ -208,7 +208,7 @@ function markTaskHTML(t, withName){
   const s = promptOf(t.id), d = (s && s.data) || {};
   return `<div class="taskEd" id="mt${t.row}">${withName ? `<b>${esc(t.name)}</b> <span class="muted">· ${esc(t.group)} · </span>` : ''}<b>Day ${t.day} · ${esc(s ? s.title : t.id)}</b>
     <span class="muted"> · ${wCount(A.last)} words · sent ${esc(t.updated)}</span>
-    ${d.prompt ? `<div class="prompt">${esc(d.prompt)}</div>` : ''}<div class="ans">${esc(A.last)}</div>${A.first ? `<details style="margin-top:6px"><summary>First draft (${wCount(A.first)} words)</summary><div class="ans">${esc(A.first)}</div></details>` : ''}
+    ${d.prompt ? `<div class="prompt">${esc(d.prompt)}</div>` : ''}${d.file ? `<p><button class="btn light" type="button" onclick="showFile('${esc(t.id)}', this)">Show the chart</button></p><div class="fview"></div>` : ''}<div class="ans">${esc(A.last)}</div>${A.first ? `<details style="margin-top:6px"><summary>First draft (${wCount(A.first)} words)</summary><div class="ans">${esc(A.first)}</div></details>` : ''}
     <div class="row" style="margin-top:8px"><label>Band <select id="b${t.row}">${['', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9'].map(b => `<option ${String(t.band) === b ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
       <textarea id="cm${t.row}" rows="3" placeholder="Comment for the student" style="flex:1;min-width:220px">${esc(t.comment)}</textarea>
       <button class="btn red" onclick="saveTaskMark(${t.row})">Save mark</button></div></div>`;
@@ -333,6 +333,9 @@ function taskEditor(t, i, mocks){
   if(t.kind === 'writing') extra = `<div class="grid2"><div><label>Task</label><select onchange="E(${i}).data.task=this.value;E(${i}).data.min=this.value==='Task 1'?150:250"><option ${d.task === 'Task 1' ? 'selected' : ''}>Task 1</option><option ${d.task !== 'Task 1' ? 'selected' : ''}>Task 2</option></select></div>
     <div><label>Minimum words</label><input type="number" value="${esc(d.min || 250)}" oninput="E(${i}).data.min=Number(this.value)"></div></div>
     <label>Question (what the student sees)</label><textarea rows="3" oninput="E(${i}).data.prompt=this.value;E(${i}).details=this.value">${esc(d.prompt || '')}</textarea>
+    <label>Chart or picture (students see it next to the writing box)</label>
+    <div class="row"><label class="btn ${d.file ? 'light' : 'dark'}" style="margin:0;cursor:pointer">${d.file ? 'Change the file' : 'Insert a file'}<input type="file" accept="image/*,application/pdf,.pdf" style="position:absolute;width:1px;height:1px;opacity:0" onchange="insertFile(${i}, this.files[0])"></label>
+      ${d.file ? `<span>${esc(d.file.n)}</span><button class="btn light" type="button" onclick="showFile('${esc(t.id)}', this)">Show</button><button class="btn light" type="button" onclick="delete E(${i}).data.file;render()">Remove</button>` : '<span class="muted">A picture (JPG, PNG) or a PDF.</span>'}</div><div class="fview" id="fv-${esc(t.id)}"></div>
     ${d.table ? `<label>Table (Task 1): first line = column names, one row per line, cells separated by |</label>
       <input value="${esc(d.table.title)}" oninput="E(${i}).data.table.title=this.value" placeholder="Table title">
       <textarea rows="5" style="margin-top:6px" oninput="setTable(${i}, this.value)">${esc([d.table.cols.join(' | '), ...d.table.rows.map(r => r.join(' | '))].join('\n'))}</textarea>`
@@ -347,6 +350,34 @@ function taskEditor(t, i, mocks){
     ${extra}</div>`;
 }
 function E(i){ return STATE.edit.tasks[i]; }
+function loadPdf(){ return window.pdfjsLib ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(); }; s.onerror = no; document.head.appendChild(s); }); }
+function askPage(n){ return new Promise(res => { const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:16px';
+  w.innerHTML = `<div style="background:#fff;border-radius:12px;padding:20px;max-width:360px"><p style="margin:0 0 10px"><b>This PDF has ${n} pages.</b> Which page do you want to insert?</p><input id="pgN" type="number" min="1" max="${n}" value="1"><div class="row" style="margin-top:12px"><button class="btn light" id="pgC">Cancel</button><button class="btn red" id="pgY">Insert</button></div></div>`;
+  document.body.appendChild(w); w.querySelector('#pgC').onclick = () => { w.remove(); res(0); }; w.querySelector('#pgY').onclick = () => { const v = Math.round(Number(w.querySelector('#pgN').value)); if(v >= 1 && v <= n){ w.remove(); res(v); } }; }); }
+async function fileToPic(file){ // any picture or PDF page -> one small picture
+  let c = document.createElement('canvas'), g;
+  if(/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)){
+    await loadPdf(); const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, n = pdf.numPages > 1 ? await askPage(pdf.numPages) : 1; if(!n) return null;
+    const pg = await pdf.getPage(n), v = pg.getViewport({ scale: 1400 / pg.getViewport({ scale: 1 }).width }); c.width = v.width; c.height = v.height; g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: g, viewport: v }).promise;
+  }else{
+    const u = URL.createObjectURL(file), im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('This file is not a picture or a PDF.')); im.src = u; });
+    const k = Math.min(1, 1400 / im.naturalWidth, 2400 / im.naturalHeight); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+  }
+  for(const q of [.8, .65, .5, .35, .2]){ let u = c.toDataURL('image/webp', q); if(!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', q); if(u.length < 400000 || q === .2){ const m = /^data:([^;]+);base64,(.*)$/.exec(u); return { type: m[1], data: m[2] }; } }
+}
+async function insertFile(i, file){
+  if(!file) return; const t = E(i), day = STATE.edit.day; toast('Inserting…');
+  try{
+    const p = await fileToPic(file); if(!p) return;
+    if(!t.id){ let n = 1, id; const pre = 'D' + String(day).padStart(2, '0') + '-W'; do{ id = pre + (n > 1 ? n : ''); n++; }while(STATE.edit.tasks.some(x => x.id === id)); t.id = id; }
+    const r = await call('saveFile', { id: t.id, type: p.type, data: p.data }); if(!r.ok) return toast(r.msg || 'Not inserted');
+    t.data.file = { n: file.name.slice(0, 80), v: Date.now() }; render(); toast('Inserted. Now press “Save day ' + day + '”.');
+  }catch(e){ toast(e && e.message ? e.message : 'This file could not be opened.'); }
+}
+async function showFile(id, b){
+  const e = b.closest('.taskEd').querySelector('.fview'); if(e.innerHTML){ e.innerHTML = ''; return; } e.innerHTML = '<p class="muted">Loading…</p>';
+  try{ const r = await (await fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action:'file', pass: PASS, id }) })).json(); e.innerHTML = r.ok ? `<img src="data:${r.type};base64,${r.data}" alt="Inserted file" style="max-width:100%;width:520px;border:1px solid var(--line);margin-top:8px">` : `<p>${esc(r.msg)}</p>`; }catch(x){ e.innerHTML = '<p>It did not load. Try again.</p>'; }
+}
 function writingMissing(){ // days from today that have no writing task yet
   const W = window.WRITING || {};
   return Object.keys(W).map(Number).filter(n => n >= D.today && n <= 25 && dayOf(n).tasks.length && !dayOf(n).tasks.some(t => t.kind === 'writing')).sort((a, b) => a - b);
