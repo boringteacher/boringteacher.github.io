@@ -131,6 +131,37 @@ mark.hlt{background:#ffe066;color:inherit;border-radius:2px;cursor:pointer}
 @media (max-width:900px){.cdi .stmt{grid-template-columns:28px 1fr auto}.cdi .stmt .qflag{grid-column:3}}
 .rst{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 12px;min-height:40px;font-weight:700;cursor:pointer}.rst[hidden]{display:none}.rst:hover{background:var(--bg)}
 @media (max-width:600px){.rst span{display:none}.rst{padding:0 10px}}
+/* ---------- finding the proof ---------- */
+body.pv{overflow:hidden}
+body.pv main{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 61px);height:calc(100dvh - 61px);padding:10px 16px 68px;max-width:1600px}
+.pv-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pv-t{flex:1;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.pv-t>b{font-size:18px}.pv-t span{font-weight:700}.pv-t i{font-style:normal;font-size:13px;color:var(--ink2)}.pv-t i.warn{color:var(--bad);font-weight:700}
+.pv-b{display:flex;gap:8px}.pv-b .btn{background:#fff;border:1px solid var(--line);padding:6px 14px;min-height:40px}
+.pv-how{margin:0;font-size:15px}
+body.pv .r{color:var(--bad)}body.pv .g{color:var(--ok)}
+.pv-pl{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.pv-pl .btn{min-width:104px}.pv-pl button:not(.btn){border:1px solid #c9ccd3;background:#fff;border-radius:8px;min-height:44px;padding:0 12px;font-weight:700;cursor:pointer;white-space:nowrap}.pv-pl button:not(.btn):hover{background:var(--bg)}
+.pv-pl input{flex:1;min-width:80px;accent-color:var(--red);height:32px}.pv-pl>span{font-weight:700;font-size:14px;white-space:nowrap}
+body.pv .rd{flex:1;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}body.pv .rd.one{grid-template-columns:1fr}body.pv .rd.one .cdi{max-width:1000px;margin:0 auto}
+.pv-l{display:flex;flex-direction:column;min-height:0;border-right:3px solid var(--line)}.pv-l .rd-p{border:0;flex:1;min-height:0}
+#pvs p{margin:0 0 10px}#pvs sup{font-size:11px;font-weight:800;background:var(--ink);color:#fff;border-radius:3px;padding:1px 4px;margin:0 2px;line-height:1}
+#pvs .pf{border-bottom:2px solid #c9ccd3}#pvs .pf.act,mark.prf{background:#bfe8c9;color:inherit;border-radius:2px;border-bottom:2px solid var(--ok)}
+.pv-ex{border-top:1px solid var(--line);background:#f3faf5;padding:12px 18px;max-height:42%;overflow:auto;flex:0 0 auto}.pv-ex p{margin:6px 0 0;font-size:15px}
+.pv-exh{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:15px}.pv-exh .n{background:var(--ink);color:#fff;border-radius:4px;min-width:28px;text-align:center;padding:2px 6px}.pv-exh .sp{flex:1}
+.pv-exh button,.pvp{border:1px solid var(--ok);background:#fff;color:var(--ok);border-radius:6px;font-weight:700;cursor:pointer}.pv-exh button{min-height:40px;padding:0 14px}
+.pvp{font-size:13px;padding:3px 9px;margin-left:6px;min-height:30px;line-height:1.2}.pvp:hover,.pv-exh button:hover{background:var(--okbg)}
+.pvq{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;vertical-align:middle;border-radius:6px;line-height:1.4}.pvc{font-size:14px;display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cdi .stmt .pvq{max-width:250px;justify-content:flex-end}
+.cdi .pvq.ok input.gap,.cdi .pvq.ok select.drop{border-color:var(--ok);background:var(--okbg);color:var(--ink);opacity:1}.cdi .pvq.no input.gap,.cdi .pvq.no select.drop{border:2px solid var(--bad);background:#fff;color:var(--ink);opacity:1}
+.cdi .mq label.good{background:var(--okbg)}.cdi .mq label.was{background:var(--badbg)}.cdi .mq label .tag{margin-left:auto;font-size:13px;font-weight:700;color:var(--ok);white-space:nowrap}.cdi .mq label.was .tag{color:var(--bad)}
+.cdi .mq.no .qn{color:var(--bad)}.cdi .mq.ok .qn{color:var(--ok)}
+.cdi .mq .qn{white-space:nowrap}body.pv .cdi .mq .qn{font-size:14px;letter-spacing:-.3px}
+.flash{animation:pvf 1.4s}@keyframes pvf{0%,60%{box-shadow:0 0 0 4px #ffd84d}100%{box-shadow:0 0 0 4px transparent}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;box-shadow:0 0 0 4px #ffd84d}}
+.qbar .pill.pok{background:var(--okbg);color:var(--ok);border-color:#b9e0c3}.qbar .pill.pno{background:var(--bad);color:#fff;border-color:var(--bad)}.qbar .pill.pnew{background:#fff;color:var(--bad);border:2px solid var(--bad)}.qbar .pill.pfix{background:var(--ok);color:#fff;border-color:var(--ok)}.qbar .pill.cur{outline:3px solid #ffd84d}
+body.pv #unlock{gap:0}body.pv #pvn{gap:0}
+@media (max-width:900px){body.pv main{padding:8px 8px 64px;gap:6px}.pv-l{border-right:0}body.pv .rd.show-q .pv-l,body.pv .rd:not(.show-q) .rd-q{display:none}body.pv .rd-tabs{margin:0}body.pv .rd-p,body.pv .rd-q{padding:14px 14px 30px}
+ .pv-t>b{font-size:16px}.pv-t span,.pv-how{font-size:14px}.pv-pl{flex-wrap:wrap;gap:6px}.pv-pl input{order:9;flex-basis:55%}.pv-pl>span{order:10}.pv-pl .btn{min-width:92px;padding:8px 10px}.cdi .stmt .pvq{grid-column:2;max-width:none;justify-content:flex-start}.pv-ex{padding:10px 14px}
+ .lg{display:none!important}body.pv .qbar .pt{flex:0 0 auto;min-width:44px;min-height:44px;justify-content:center;padding:4px 8px}body.pv .qbar .btn{flex:0 0 auto;white-space:nowrap;padding:8px 12px;font-size:15px}.pv-pl .btn{min-width:88px}.pv-pl button:not(.btn){padding:0 9px}}
 </style>
 </head>
 <body>
@@ -214,7 +245,7 @@ function flush(){
   queue().forEach(p => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(p) })
     .then(r => r.json()).then(j => {
       store('bt_pq', queue().filter(x => !(x.id === p.id && x.name === p.name)));
-      if(S && S.sent === 'sending' && p.id === TASK){ S.sent = j.ok ? 'yes' : 'no:' + (j.msg || ''); save(); if(S.view === 'result') render(); }
+      if(S && S.sent === 'sending' && p.id === TASK){ S.sent = j.ok ? 'yes' : 'no:' + (j.msg || ''); save(); if(S.view === 'result' && !paintSent()) render(); }
     }).catch(() => {}));
 }
 window.addEventListener('online', flush);
@@ -248,6 +279,7 @@ const secs = t => { const m = String(t || '').match(/(\d+):(\d\d)/); return m ? 
 /* ---------- views ---------- */
 let tick = null;
 function render(){
+  document.body.classList.remove('pv'); if(PA && S.view !== 'result') PA.pause();
   clearInterval(tick); $('clock').hidden = true; $('rst').hidden = true;
   if(S.view === 'test') return viewTest();
   if(S.view === 'result') return viewResult();
@@ -278,7 +310,7 @@ function viewIntro(){
   $('go').onclick = async () => {
     if(S.result && !(await ask('Do the test again? Your first score stays the same, but it is good practice.', 'Start again'))) return;
     const keep = S; S = fresh(); S.result = keep.result; S.first = keep.first;
-    S.view = 'test'; S.startedAt = Date.now(); save(); render();
+    S.view = 'test'; S.startedAt = Date.now(); CUR = 0; save(); render();
   };
 }
 function sheetHtml(){
@@ -335,7 +367,7 @@ function viewReading(){
   bindCdi(); paintHl(); addFlags(); drawBar(); startClock();
 }
 /* ---------- highlighting and flags ---------- */
-const HLSEL = 'select, input, button, option, .qflag';
+const HLSEL = 'select, input, button, option, .qflag, .nohl';
 function addFlags(){
   S.flags = S.flags || {};
   const put = (after, qs) => {
@@ -395,7 +427,7 @@ function hlShow(h){
   p.style.left = Math.max(8, Math.min(innerWidth - w - 8, h.rect.left + h.rect.width / 2 - w / 2)) + 'px'; p.style.top = y + 'px';
 }
 let hlT = 0;
-function hlCheck(){ if(!S || S.view !== 'test' || !$('rdp')) return hlHide(); const h = hlSel(); h ? hlShow(h) : hlHide(); }
+function hlCheck(){ if(!S || !$('rdp')) return hlHide(); const h = hlSel(); h ? hlShow(h) : hlHide(); }
 document.addEventListener('selectionchange', () => { clearTimeout(hlT); hlT = setTimeout(hlCheck, 250); });
 document.addEventListener('scroll', hlHide, true);
 document.addEventListener('click', e => {
@@ -551,12 +583,164 @@ function submit(auto){
   res.at = Date.now(); res.mins = Math.round((T.kind === 'reading' && S.used ? S.used : Date.now() - S.startedAt) / 60000);
   const firstTime = !S.result;
   S.result = res; if(firstTime) S.first = res;
-  hlHide(); S.unlocked = false; S.second = {};
+  hlHide(); S.unlocked = false; S.second = {}; LISTV = false; PVQ = 0; CUR = Math.max(0, T.parts ? partOf(res.wrong[0] || 1) : 0);
   S.view = 'result'; S.auto = !!auto; save();
   if(firstTime) send(res);
   render(); scrollTo(0, 0);
 }
 let rvTab = 'answers';
+/* ---------- finding the proof: the test itself, with the answers on it ---------- */
+let LISTV = false, PVQ = 0, PA = null, PF = null, PFSTATE = '';
+function secondOk(){ // which wrong answers are right on the second try
+  const r = S.result, S2 = S.second || {}, a = {}; r.rows.forEach(x => a[x.q] = x.ok ? x.you : (S2[x.q] || ''));
+  const o = {}; mark(a).rows.forEach(x => o[x.q] = x.ok); return o;
+}
+function paintSent(){
+  const e = $('pvsent'); if(!e) return false;
+  const s = String(S.sent || '');
+  e.textContent = s === 'yes' ? '✓ Your teacher can see your score' : s === 'sending' ? 'Sending your score…' : s.startsWith('no:') ? 'Score not saved: ' + s.slice(3) : (!TASK ? 'Not opened from your plan, so the score is not sent' : '');
+  e.className = s.startsWith('no:') ? 'warn' : s === 'yes' ? 'lg' : ''; return true;
+}
+function loadProof(){
+  if(PFSTATE) return; PFSTATE = 'loading';
+  const sc = document.createElement('script'); sc.src = 'proof/' + TID + '.js?v=' + Math.floor(Date.now() / 600000);
+  sc.onload = () => { PF = window.PROOF || {}; PFSTATE = 'ok'; if(S.view === 'result' && S.unlocked && !LISTV) viewProve(); };
+  sc.onerror = () => { PF = {}; PFSTATE = 'none'; if(S.view === 'result' && S.unlocked && !LISTV) viewProve(); };
+  document.head.append(sc);
+}
+function exOf(q){
+  const a = (T.ex || {})[q], b = PF && PF.ex && PF.ex[q];
+  const x = (b && b.x) || (a && a.x) || '';
+  return { x, t: a && a.t ? secs(a.t) : null, q: (b && b.q) || (x.match(/“([^”]{8,})”/g) || []).map(s => s.slice(1, -1)) };
+}
+function rowOf(q){ return S.result.rows.find(x => x.q == q); }
+function viewProve(){
+  const L = T.kind === 'listening', two = !!S.unlocked, r = S.result, P = T.parts[CUR], S2 = S.second || (S.second = {});
+  if(two) loadProof();
+  const old = $('rd'), showQ = old ? old.classList.contains('show-q') : true, sy = [$('pvl') && $('pvl').dataset.k === CUR + ':' + two ? $('pvl').scrollTop : 0, $('pvr') && $('pvr').dataset.k === CUR + ':' + two ? $('pvr').scrollTop : 0];
+  const script = L && two && PF && PF.script ? PF.script[CUR] : null, one = L && !two;
+  const X = !L && T.passages[CUR], ok2 = secondOk(), fixed = r.wrong.filter(q => ok2[q]).length;
+  document.body.classList.add('pv');
+  $('app').innerHTML = `<div class="pv-top"><div class="pv-t"><b>${two ? 'Step 2 of 2 · Check the proof' : 'Step 1 of 2 · Find the proof'}</b>
+      <span>${S.auto ? 'Time was up. ' : ''}${r.n}/${r.of}${r.band !== '' ? ' · band ' + r.band : ''}${r.wrong.length ? (two ? ` · ${fixed} of ${r.wrong.length} fixed on the 2nd try` : ` · ${r.wrong.length} to fix`) : ' · all correct!'}</span><i id="pvsent"></i></div>
+      <div class="pv-b">${two ? `<button class="btn light" id="pvlist">Answer list</button>${T.reviewTitle === 'Vocabulary' && (T.review || []).length ? '<button class="btn light" id="pvvoc">Vocabulary</button>' : ''}` : ''}</div></div>
+    ${!two && r.wrong.length ? `<p class="pv-how">${L ? 'Listen again. You can pause, go back 5 seconds or slow it down.' : 'Look for the proof in the passage. Select the words to highlight them.'} Then change the <b class="r">red</b> answers here.</p>` : ''}
+    ${L ? `<div class="pv-pl"><button class="btn red" id="paP">&#9654; Play</button><button id="paB" aria-label="Back 5 seconds">&#8722;5s</button><button id="paF" aria-label="Forward 5 seconds">+5s</button><input type="range" id="paR" min="0" max="1000" value="0" aria-label="Position in the recording"><span id="paT">0:00</span><button id="paS" aria-label="Speed">1&times;</button><button id="paN"><span class="lg">Go to </span>Part ${CUR + 1}</button></div>` : ''}
+    ${one ? '' : `<div class="rd-tabs"><button id="tP">${L ? 'Audio script' : 'Passage'}</button><button id="tQ">Questions ${P.qs[0]}–${P.qs[1]}</button></div>`}
+    <div class="rd ${one ? 'one show-q' : showQ ? 'show-q' : ''}" id="rd">
+      ${one ? '' : `<div class="pv-l"><div class="rd-p" id="pvl" data-k="${CUR}:${two}"><div id="${L ? 'pvs' : 'rdp'}">${L
+        ? `<p class="sub">Part ${CUR + 1} · Audio script</p>` + (script ? script.map(p => `<p>${p}</p>`).join('') : `<p class="sub">${PFSTATE === 'loading' ? 'Loading the script…' : 'The script is under “Answer list”.'}</p>`)
+        : `<p class="sub">${T.parts.length > 1 ? 'Reading Passage ' + (CUR + 1) + ' · ' : ''}Questions ${P.qs[0]}–${P.qs[1]}</p><h2>${X.title}</h2>` + X.paras.map(p => p.i ? `<p style="text-align:center"><i>${p.t}</i></p>` : `<p>${p.l ? `<b class="pl">${p.l}</b> ` : ''}${p.t}</p>`).join('')}</div></div><div class="pv-ex" id="pvex" hidden></div></div>`}
+      <div class="rd-q" id="pvr" data-k="${CUR}:${two}"><div class="cdi" id="cdi">${cdiTokens(P.html)}</div></div></div>
+    <nav class="qbar" id="qbar" aria-label="Parts and questions"></nav>`;
+  paintSent();
+  if(!one){ const tab = q => { $('rd').classList.toggle('show-q', q); $('tP').classList.toggle('on', !q); $('tQ').classList.toggle('on', q); };
+    $('tP').onclick = () => tab(false); $('tQ').onclick = () => tab(true); tab(showQ); }
+  if($('pvlist')) $('pvlist').onclick = () => { LISTV = true; rvTab = 'answers'; render(); scrollTo(0, 0); };
+  if($('pvvoc')) $('pvvoc').onclick = () => { LISTV = true; rvTab = 'review'; render(); scrollTo(0, 0); };
+  pvPaint(); if(!L) paintHl(); pvBar(); if(L) pvPlayer();
+  if($('pvl')) $('pvl').scrollTop = sy[0]; $('pvr').scrollTop = sy[1];
+  if(two && !one){ const [a, b] = P.qs; if(!(PVQ >= a && PVQ <= b)) PVQ = r.wrong.find(q => q >= a && q <= b) || 0; if(PVQ) pvProof(PVQ, true); }
+}
+function pvPaint(){
+  const two = !!S.unlocked, S2 = S.second, ok2 = secondOk();
+  const you = x => x.you ? `<s>${esc(x.you)}</s>` : 'empty';
+  const pbtn = q => two ? `<button type="button" class="pvp ${rowOf(q).ok ? '' : 'bad'}" data-pq="${q}">Proof${''}</button>` : '';
+  document.querySelectorAll('#cdi [data-q]').forEach(el => {
+    const q = +el.dataset.q, x = rowOf(q); if(!x) return;
+    const w = document.createElement('span'); w.className = 'pvq'; w.dataset.qq = q; el.replaceWith(w); w.append(el);
+    const c = document.createElement('span'); c.className = 'nohl pvc';
+    const put = v => { if(el.tagName === 'SELECT'){ const o = [...el.options].find(o => norm(o.value) === norm(v)); el.value = o ? o.value : ''; } else el.value = v; };
+    if(x.ok){ put(x.you); el.disabled = true; w.classList.add('ok'); c.innerHTML = '<b class="g">&#10003;</b>'; }
+    else if(!two){ w.classList.add('no'); put(S2[q] || ''); c.innerHTML = `<b class="r">&#10007;</b> <span class="r">${you(x)}</span>`;
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { S2[q] = el.value; save(); pvBar(); }); }
+    else { put(S2[q] || x.you); el.disabled = true; w.classList.add(ok2[q] ? 'ok' : 'no');
+      c.innerHTML = ok2[q] ? `<b class="g">&#10003; 2nd try</b> <span class="r">${you(x)}</span>` : `<b class="r">&#10007;</b> <b class="g">${esc(x.right)}</b>`; }
+    c.innerHTML += pbtn(q); w.append(c);
+  });
+  document.querySelectorAll('#cdi .mq').forEach(box => {
+    const ins = [...box.querySelectorAll('input')], qs = ins[0].dataset.qs.split(',').map(Number), rs = qs.map(rowOf), bad = rs.filter(x => !x.ok), good = rs.filter(x => x.ok).map(x => x.you.toUpperCase());
+    const was = bad.map(x => String(x.you).toUpperCase()).filter(Boolean), key = qs.flatMap(q => T.key[q]).map(k => k.toUpperCase());
+    box.dataset.qq = qs.join(' '); box.classList.add(bad.length ? 'no' : 'ok');
+    const paint = () => { const now = bad.map(x => S2[x.q]).filter(Boolean);
+      ins.forEach(i => { const l = i.closest('label'), g = good.includes(i.value); i.checked = g || now.includes(i.value); l.classList.toggle('on', !g && i.checked); }); };
+    ins.forEach(i => { const l = i.closest('label'), g = good.includes(i.value), right = two && key.includes(i.value);
+      i.disabled = two || g || !bad.length;
+      if(g || right) l.classList.add('good'); else if(was.includes(i.value)) l.classList.add('was');
+      const t = g ? '&#10003;' : was.includes(i.value) ? 'your answer' : right ? 'correct answer' : ''; if(t) l.insertAdjacentHTML('beforeend', `<span class="nohl tag">${t}</span>`);
+      i.addEventListener('change', () => {
+        let v = ins.filter(x => x.checked && !good.includes(x.value)).map(x => x.value);
+        if(v.length > bad.length){ i.checked = false; v = v.filter(y => y !== i.value); }
+        bad.forEach((x, k) => S2[x.q] = v[k] || ''); save(); paint(); pvBar();
+      }); });
+    paint();
+    if(two) box.querySelector('.qt').insertAdjacentHTML('beforeend', ' <span class="nohl">' + qs.map(q => pbtn(q).replace('Proof', qs.length > 1 ? 'Proof ' + q : 'Proof')).join(' ') + '</span>');
+  });
+  document.querySelectorAll('[data-pq]').forEach(b => b.onclick = e => { e.preventDefault(); if($('tP')) $('tP').click(); pvProof(+b.dataset.pq); });
+}
+function pvBar(){
+  const two = !!S.unlocked, r = S.result, S2 = S.second, ok2 = secondOk();
+  $('qbar').innerHTML = T.parts.map((p, i) => { const qs = range(p.qs[0], p.qs[1]), w = qs.filter(q => r.wrong.includes(q));
+    return `<div class="pt ${i === CUR ? 'on' : ''}" data-part="${i}" role="button" tabindex="0"><b><span class="lg">${T.kind === 'reading' ? (T.parts.length > 1 ? 'Passage ' : 'Questions') : 'Part '}</span>${T.parts.length > 1 ? i + 1 : ''}</b><i>${w.length ? w.length + ' wrong' : 'all correct'}</i>
+      <span class="pills">${qs.map(q => `<span class="pill ${rowOf(q).ok ? 'pok' : two && ok2[q] ? 'pfix' : S2[q] && !two ? 'pnew' : 'pno'} ${q === PVQ ? 'cur' : ''}" data-go="${q}">${q}</span>`).join('')}</span></div>`; }).join('') +
+    `<span class="sp"></span>${r.wrong.length ? '<button class="btn light" id="pvn">Next<span class="lg">&nbsp;wrong</span></button>' : ''}${two ? '<a class="btn red" href="/me/">My page</a>' : `<button class="btn red" id="unlock">${r.wrong.length ? '<span class="lg">Show the&nbsp;</span>Answers' : 'See the proofs'}</button>`}`;
+  document.querySelectorAll('.qbar .pt').forEach(el => el.onclick = e => { const go = +e.target.dataset.go || 0, i = +el.dataset.part; if(go) return pvGo(go); if(i !== CUR){ CUR = i; PVQ = 0; viewProve(); } });
+  if($('pvn')) $('pvn').onclick = () => pvGo(r.wrong.find(q => q > PVQ && (PVQ || partOf(q) >= CUR)) || r.wrong[0]);
+  if($('unlock')) $('unlock').onclick = async () => {
+    const left = r.wrong.filter(q => !String(S2[q] || '').trim()).length;
+    if(left && !(await ask(`You haven't written a new answer for ${left} question${left > 1 ? 's' : ''}. Show the answers anyway?`, 'Show the answers', 'Keep looking'))) return;
+    S.unlocked = true; PVQ = 0; save(); loadProof(); viewProve();
+  };
+}
+function pvGo(q){
+  const i = partOf(q); PVQ = q; if(i !== CUR) CUR = i, viewProve();
+  if($('tQ')) $('tQ').click();
+  const el = document.querySelector(`#cdi [data-qq~="${q}"]`); if(el){ el.scrollIntoView({ block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  if(S.unlocked) pvProof(q); else pvBar();
+}
+function pvText(root, quote){ // highlight a quote, whatever the spaces, quotes and capitals
+  const ns = hlNodes(root).filter(x => !x.n.parentElement.closest('sup')); let flat = '', at = [];
+  ns.forEach((x, k) => { const v = x.n.nodeValue; for(let i = 0; i < v.length; i++){ const c = v[i].normalize('NFKD').replace(/[^A-Za-z0-9]/g, '').toLowerCase(); for(const d of c){ flat += d; at.push([k, i]); } } });
+  const n = quote.normalize('NFKD').replace(/[^A-Za-z0-9]/g, '').toLowerCase(), p = n.length > 5 ? flat.indexOf(n) : -1; if(p < 0) return null;
+  const a = at[p], b = at[p + n.length - 1]; let first = null;
+  for(let k = a[0]; k <= b[0]; k++){ let t = ns[k].n; const s = k === a[0] ? a[1] : 0, e = k === b[0] ? b[1] + 1 : t.nodeValue.length; if(e <= s) continue;
+    if(s) t = t.splitText(s); if(t.nodeValue.length > e - s) t.splitText(e - s); if(!t.nodeValue.trim()) continue;
+    const m = document.createElement('mark'); m.className = 'prf'; t.replaceWith(m); m.append(t); first = first || m; }
+  return first;
+}
+function pvProof(q, quiet){
+  const L = T.kind === 'listening', root = $(L ? 'pvs' : 'rdp'), box = $('pvex'); if(!root || !box) return;
+  PVQ = q; const x = rowOf(q), e = exOf(q), S2 = S.second || {}, ok2 = secondOk();
+  root.querySelectorAll('mark.prf').forEach(m => m.replaceWith(...m.childNodes)); root.normalize(); root.querySelectorAll('.act').forEach(m => m.classList.remove('act'));
+  let first = null;
+  const mk = list => list.forEach(t => { const f = pvText(root, t); first = first || f; });
+  mk(e.q.filter(t => t.length > 19));
+  if(!first && L) root.querySelectorAll(`.pf[data-p~="${q}"]`).forEach(m => { m.classList.add('act'); first = first || m; });
+  if(!first) mk(e.q.filter(t => t.length <= 19).slice(0, 1));
+  const say = e.x || (PFSTATE === 'loading' ? 'Loading the proof…' : 'There is no written proof for this question yet. Find the words in the passage yourself.');
+  box.hidden = false;
+  box.innerHTML = `<div class="pv-exh"><b class="n">${q}</b><b class="g">${esc(x.right)}</b>${x.ok ? '<span class="g">&#10003; you got it</span>' : `<span class="r">you: ${esc(x.you) || 'empty'}</span>${S2[q] ? `<span class="${ok2[q] ? 'g' : 'r'}">2nd try: ${esc(S2[q])} ${ok2[q] ? '&#10003;' : '&#10007;'}</span>` : ''}`}
+    <span class="sp"></span>${L && e.t != null ? `<button type="button" id="pvplay">&#9654; Hear it</button>` : ''}</div><p>${esc(say)}</p>`;
+  if($('pvplay')) $('pvplay').onclick = () => { if(!PA) return; PA.currentTime = Math.max(0, e.t - 6); PA.play(); };
+  if(first){ const sc = $('pvl'), d = first.getBoundingClientRect().top - sc.getBoundingClientRect().top; sc.scrollTop += d - Math.min(140, sc.clientHeight * .3); }
+  if(!quiet || !document.querySelector('.pill.cur')) pvBar();
+}
+function pvPartStart(i){ const t = range(1, 40).map(q => [q, exOf(q).t]).filter(x => x[1] != null), a = t.filter(x => partOf(x[0]) === i - 1).map(x => x[1]), b = t.filter(x => partOf(x[0]) === i).map(x => x[1]);
+  return i ? Math.max(...a, 0) + 12 : Math.max(0, (Math.min(...b, 1e9) === 1e9 ? 0 : Math.min(...b)) - 45); }
+function pvPlayer(){
+  const pp = $('paP'), R = $('paR');
+  const sync = () => { if(!$('paR')) return; const d = PA && PA.duration || 0; if(!R.dataset.drag) R.value = d ? PA.currentTime / d * 1000 : 0; $('paT').textContent = mmss(PA ? PA.currentTime : 0) + (d ? ' / ' + mmss(d) : ''); pp.innerHTML = PA && !PA.paused ? '&#10074;&#10074; Pause' : '&#9654; Play'; $('paS').innerHTML = (PA ? PA.playbackRate : 1) + '&times;'; };
+  const go = d => { if(PA) PA.currentTime = Math.max(0, Math.min(PA.duration || 1e9, PA.currentTime + d)); };
+  pp.onclick = () => { if(PA) PA.paused ? PA.play() : PA.pause(); }; $('paB').onclick = () => go(-5); $('paF').onclick = () => go(5);
+  $('paS').onclick = () => { if(PA){ PA.playbackRate = { 1: .75, 0.75: 1.25, 1.25: 1 }[PA.playbackRate] || 1; sync(); } };
+  $('paN').onclick = () => { if(PA){ PA.currentTime = pvPartStart(CUR); PA.play(); } };
+  R.oninput = () => { R.dataset.drag = 1; if(PA && PA.duration) $('paT').textContent = mmss(R.value / 1000 * PA.duration) + ' / ' + mmss(PA.duration); };
+  R.onchange = () => { delete R.dataset.drag; if(PA && PA.duration) PA.currentTime = R.value / 1000 * PA.duration; };
+  const bind = () => { ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked'].forEach(k => PA['on' + k] = sync); sync(); };
+  if(PA) return bind();
+  pp.disabled = true; pp.textContent = 'Loading…';
+  loadAudio().then(u => { if(!PA){ PA = new Audio(u); PA.preload = 'auto'; } if($('paP')){ $('paP').disabled = false; pvPlayer(); } }).catch(() => { if($('paP')){ $('paP').disabled = false; $('paP').textContent = 'Retry'; $('paP').onclick = pvPlayer; } });
+}
 function viewAnalyse(){
   const r = S.result, L = T.kind === 'listening';
   const sent = S.sent === 'yes' ? '<div class="msg ok">&#10003; Your teacher can see your score.</div>'
@@ -591,10 +775,12 @@ function viewAnalyse(){
   };
 }
 function viewResult(){
+  if(T.parts && (T.passages || T.kind === 'listening') && !(S.unlocked && LISTV)) return viewProve();
+  document.body.classList.remove('pv');
   if(!S.unlocked) return viewAnalyse();
   const r = S.result, f = S.first || r, L = T.kind === 'listening';
   const S2 = S.second || {};
-  const fixed = r.wrong.filter(q => matches(S2[q], T.key[q] || [])).length;
+  const R2 = secondOk(), fixed = r.wrong.filter(q => R2[q]).length;
   const sent = S.sent === 'yes' ? '<div class="msg ok">&#10003; Your teacher can see your score.</div>'
     : S.sent === 'sending' ? '<div class="msg">Sending your score to your teacher…</div>'
     : String(S.sent || '').startsWith('no:') ? `<div class="msg">Your score was not saved: ${esc(S.sent.slice(3))}</div>`
@@ -602,7 +788,7 @@ function viewResult(){
   const again = r !== f ? `<p class="sub">This was a repeat. Your first score, <b>${f.n}/${f.of}</b>, is the one your teacher sees.</p>` : '';
   const rows = r.rows.map(x => {
     const e = T.ex && T.ex[x.q];
-    const two = !x.ok && String(S2[x.q] || '').trim() ? `<div class="ex">2nd try: <b style="color:${matches(S2[x.q], T.key[x.q] || []) ? 'var(--ok)' : 'var(--bad)'}">${esc(S2[x.q])} ${matches(S2[x.q], T.key[x.q] || []) ? '&#10003;' : '&#10007;'}</b></div>` : '';
+    const two = !x.ok && String(S2[x.q] || '').trim() ? `<div class="ex">2nd try: <b style="color:${R2[x.q] ? 'var(--ok)' : 'var(--bad)'}">${esc(S2[x.q])} ${R2[x.q] ? '&#10003;' : '&#10007;'}</b></div>` : '';
     return `<tr class="${x.ok ? 'ok' : 'no'}"><td><b>${x.q}</b></td><td class="you">${esc(x.you) || '<span class="sub">(empty)</span>'}${two}</td><td>${esc(x.right)}${e && e.x && !x.ok ? `<div class="ex">${esc(e.x)}</div>` : ''}</td>
       <td class="mk">${x.ok ? '&#10003;' : '&#10007;'}</td>${L ? `<td>${e && e.t ? `<button class="jump" data-t="${secs(e.t)}">&#9654; ${esc(e.t)}</button>` : ''}</td>` : ''}</tr>`;
   }).join('');
@@ -615,11 +801,11 @@ function viewResult(){
       <div class="seg" role="tablist">
         <button class="${rvTab === 'answers' ? 'on' : ''}" data-tab="answers">Answers</button>
         <button class="${rvTab === 'review' ? 'on' : ''}" data-tab="review">${esc(T.reviewTitle || 'Review')}</button>
-        <button class="${rvTab === 'test' ? 'on' : ''}" data-tab="test">The test</button>
+        <button class="${rvTab === 'test' ? 'on' : ''}" data-tab="test">Book pages</button>
       </div>
       ${L ? `<div class="reviewpl"><audio id="ra" controls preload="none"></audio></div>` : ''}
       <div id="rv"></div>
-      <p style="margin-top:16px"><a class="btn red" href="/me/">Back to my plan</a> <button class="btn light" id="again">Do it again</button></p>
+      <p style="margin-top:16px">${T.parts ? '<button class="btn dark" onclick="LISTV=false;render()">Back to the test and proofs</button> ' : ''}<a class="btn red" href="/me/">Back to my plan</a> <button class="btn light" id="again">Do it again</button></p>
     </div>`;
   const panes = {
     answers: `<p class="sub">${L ? 'Wrong answers show why the answer is right. Press &#9654; to hear that part of the recording.' : 'For each wrong answer, go back to the text and find the proof. The explanations are under “' + esc(T.reviewTitle) + '”.'}</p>
@@ -630,7 +816,7 @@ function viewResult(){
   const show = t => { rvTab = t; $('rv').innerHTML = panes[t]; document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); bindJumps(); };
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => show(b.dataset.tab));
   show(rvTab);
-  $('again').onclick = () => { S.view = 'intro'; save(); render(); $('go') && $('go').click(); };
+  $('again').onclick = () => { LISTV = false; S.view = 'intro'; save(); render(); $('go') && $('go').click(); };
   if(L && (T.audio || []).length){
     loadAudio().then(u => { $('ra').src = u; }).catch(() => {});
   }
