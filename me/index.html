@@ -133,6 +133,8 @@ table.dt th{background:var(--bg)}
 </main>
 
 <script src="/mocks.js"></script>
+<script src="/cert.js"></script>
+<script src="/certs.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyGeDANNJ6hQwYT55IpDoP3Pr-h5cvMwZ5oIKd6JIfbQn5OwfUDVIM0SCUurt3R-HYEKw/exec';
 const $ = id => document.getElementById(id);
@@ -197,7 +199,7 @@ function show(d){
   $('hTitle').textContent = 'Hi, ' + d.name.split(' ')[0] + '!';
   const t = Math.max(1, Math.min(25, d.today));
   $('hSub').textContent = d.today < 1 ? 'The holiday plan starts on ' + fmtDate(d.start) + '.' :
-    d.today > 25 ? 'The 25-day holiday plan has finished. Well done!' : d.group + ' · Day ' + t + ' of 25 · ' + fmtDate(d.days[t-1].date);
+    d.today > 25 ? 'The 25-day holiday plan has finished. Well done!' : gl(d.group).join(' + ') + ' · Day ' + t + ' of 25 · ' + fmtDate(d.days[t-1].date);
   const all = d.days.flatMap(x => x.tasks.filter(real)), done = all.filter(x => x.done).length;
   $('hProg').classList.toggle('hidden', !all.length);
   $('hBar').style.width = (all.length ? Math.round(100 * done / all.length) : 0) + '%';
@@ -242,13 +244,19 @@ function vToday(){
   $('view').innerHTML = `<div id="dayB"></div>` + h; dayBoard();
   const c = $('view').children; if(c[1] && t <= 25) $('view').insertBefore(c[1], c[0]);
 }
+/* a student can be in two groups ("IELTS 1, IELTS 3"): buttons choose whose board to show */
+let MYG = '';
+const gl = g => String(g || '').split(',').map(x => x.trim()).filter(Boolean);
+function myG(){ const a = gl(ME.group); if(!a.includes(MYG)) MYG = a[a.length - 1] || ''; return MYG; }
+function inG(x){ return x.g === undefined || gl(x.g).some(k => k.toLowerCase() === myG().toLowerCase()); }
+function gBtns(fn){ const a = gl(ME.group), g = myG(); return a.length < 2 ? '' : `<div role="group" aria-label="Group" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${a.map((x, i) => `<button class="btn ${x === g ? 'dark' : 'light'}" aria-pressed="${x === g}" onclick="MYG=gl(ME.group)[${i}];${fn}">${esc(x)}</button>`).join('')}</div>`; }
 /* the group's board for one day: right answers in listening and reading, then tasks done */
 function dayBoard(n){
   const B = ME.dayBoard || {}, days = Object.keys(B).map(Number).sort((a, b) => a - b), box = $('dayB'); if(!days.length || !box) return;
-  n = days.includes(n) ? n : days[days.length - 1]; const i = days.indexOf(n), L = B[n], on = L.filter(x => x.done || x.c), off = L.length - on.length; let place = 0, prev = '';
+  n = days.includes(n) ? n : days[days.length - 1]; const i = days.indexOf(n), L = B[n].filter(inG), on = L.filter(x => x.done || x.c), off = L.length - on.length; let place = 0, prev = '';
   box.innerHTML = `<div class="card lb"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">${n === ME.today ? "Today's leaderboard" : 'Day ' + n + ' leaderboard'}</h2>
     <div style="display:flex;gap:6px"><button class="btn light" style="padding:0 14px" aria-label="Day before" ${i ? '' : 'disabled'} onclick="dayBoard(${days[i - 1]})">&larr;</button><button class="btn light" style="padding:0 14px" aria-label="Next day" ${i < days.length - 1 ? '' : 'disabled'} onclick="dayBoard(${days[i + 1]})">&rarr;</button></div></div>
-    <p class="sub">${esc(ME.group)} · right answers in the day's listening and reading, first try</p>
+    ${gBtns('dayBoard(' + n + ')')}<p class="sub">${esc(myG())} · right answers in the day's listening and reading, first try</p>
     ${on.map((x, j) => { const k = x.c + '|' + x.done; if(k !== prev){ place = j + 1; prev = k; }
       return `<div class="row ${x.me ? 'me' : ''}"><div class="medal ${place <= 3 ? 'm' + place : ''}">${place}</div><div><b>${esc(x.n)}${x.me ? ' (you)' : ''}</b><br><span class="muted" style="font-size:13px">${x.done} of ${x.all} tasks done</span></div><div class="sc">${x.c}${x.of ? `<span class="muted" style="font-size:13px;font-weight:400"> / ${x.of}</span>` : ''}</div></div>`; }).join('') || '<p class="muted">Nobody has finished a task yet. Be the first!</p>'}
     ${on.length && off ? `<p class="muted" style="margin:10px 0 0;font-size:14px">${off} ${off === 1 ? 'student has' : 'students have'} not started yet.</p>` : ''}</div>`;
@@ -538,14 +546,16 @@ async function sendWriting(id){
 function vResults(){
   const R = ME.results.slice().reverse();
   $('view').innerHTML = `<div class="card"><h2>My mock results</h2><p class="sub">Writing and Speaking bands appear after your teacher marks them.</p>
-    ${R.length ? `<div style="overflow-x:auto"><table class="res"><tr><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th></tr>
-    ${R.map(r => `<tr><td><b>${esc(r.mock)}</b><br><span class="muted">${esc(r.updated)}</span>${r.note ? `<div class="muted" style="margin-top:4px">&#128172; ${esc(r.note)}</div>` : ''}</td>
+    ${R.length ? `<div style="overflow-x:auto"><table class="res"><tr><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th></th></tr>
+    ${R.map((r, i) => `<tr><td><b>${esc(r.mock)}</b><br><span class="muted">${esc(r.updated)}</span>${r.note ? `<div class="muted" style="margin-top:4px">&#128172; ${esc(r.note)}</div>` : ''}</td>
       <td>${esc(r.lb || '–')}${r.l !== '' ? `<br><span class="muted">${esc(r.l)}/40</span>` : ''}</td><td>${esc(r.rb || '–')}${r.r !== '' ? `<br><span class="muted">${esc(r.r)}/40</span>` : ''}</td>
-      <td><b>${esc(r.lr || '–')}</b></td><td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td></tr>`).join('')}</table></div>`
+      <td><b>${esc(r.lr || '–')}</b></td><td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td>
+      <td>${r.lb !== '' && r.rb !== '' && btHasCert(r.mock) ? `<button class="btn dark" onclick="myCert(${R.length - 1 - i})">Certificate</button>` : ''}</td></tr>`).join('')}</table></div><p class="muted" id="cMsg" role="status"></p>`
       : '<p class="muted">No mock results yet. Take a test from your plan!</p>'}</div>`;
 }
+function myCert(i){ const r = Object.assign({ name: ME.name }, ME.results[i]); btCertAsk(() => btCertOpen(r, ME.group, t => { const m = $('cMsg'); if(m) m.textContent = t; })); }
 function vBoard(){
-  const rows = ME.board;
+  const rows = ME.board.filter(inG);
   const order = (window.btMockOrder || (x => x.sort()))([...new Set(rows.map(r => r.m))]);
   const sel = vBoard.sel !== undefined ? vBoard.sel : (order[order.length - 1] || '');
   const best = new Map();
@@ -555,7 +565,7 @@ function vBoard(){
   });
   const list = [...best.values()].sort((a, b) => b.v - a.v || b.t - a.t);
   let place = 0, prev = '';
-  $('view').innerHTML = `<div class="card lb"><h2>${esc(ME.group)} leaderboard</h2><p class="sub">Listening + Reading band. Only students in your group.</p>
+  $('view').innerHTML = `<div class="card lb"><h2>${esc(myG())} leaderboard</h2>${gBtns('vBoard()')}<p class="sub">Listening + Reading band. Only students in your group.</p>
     <select onchange="vBoard.sel=this.value;vBoard()" aria-label="Mock test" style="padding:8px;border-radius:8px;border:1px solid #c9ccd3;margin-bottom:8px">
       <option value="">All mocks · best result</option>${order.map(m => `<option ${m === sel ? 'selected' : ''} value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
     ${list.length ? list.map((x, i) => { const k = x.v + '|' + x.t; if(k !== prev){ place = i + 1; prev = k; }
