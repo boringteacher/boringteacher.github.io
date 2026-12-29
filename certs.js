@@ -9,7 +9,9 @@ function mockFrame(mock){
     const bad = () => { delete RP.fr[mock]; f.remove(); no(new Error('load')); }, tm = setTimeout(bad, 90000);
     f.onload = () => { clearTimeout(tm); try{ const w = f.contentWindow; if(!w.eval("typeof certHTML === 'function' && typeof S === 'object'")) return bad();
       w.eval('save = function(){}; btSend = function(){}; btFlush = function(){};'); RP.key[mock] = keysOf(w); ok(w); }catch(e){ bad(); } };
-    f.onerror = bad; f.src = BT_MOCK_PATH[mock] + '?preview=1'; document.body.appendChild(f); });
+    f.onerror = bad;
+    /* get the newest design first: the browser may still keep an older cert.js */
+    fetch('/cert.js', { cache: 'reload' }).catch(() => {}).then(() => { f.src = BT_MOCK_PATH[mock] + '?preview=1'; document.body.appendChild(f); }); });
 }
 function keysOf(w){
   const K = { L: {}, R: {}, P: {} }, nice = v => String(v).split('|').join(' / ');
