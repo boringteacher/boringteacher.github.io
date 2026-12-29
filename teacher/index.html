@@ -46,6 +46,7 @@ table.g tr.click{cursor:pointer}table.g tr.click:hover td{background:#fafafb}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;z-index:30}
 .pill{display:inline-block;background:#eef0f3;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin-right:4px}
 .stat{display:inline-block;margin-right:18px}.stat b{font-size:22px;display:block}
+.gpick{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.gpick label{display:inline-flex;gap:6px;align-items:center;min-height:32px}
 </style>
 </head>
 <body>
@@ -75,6 +76,7 @@ table.g tr.click{cursor:pointer}table.g tr.click:hover td{background:#fafafb}
   <div id="view"></div>
 </main>
 <script src="/mocks.js"></script>
+<script src="/certs.js"></script>
 <script src="/writing/tasks.js"></script>
 <script src="/writing/content.js"></script>
 <script>
@@ -127,8 +129,8 @@ async function loadData(fromLogin){
   render();
 }
 function index(){
-  D.byName = {}; D.students.forEach(s => D.byName[s.name] = s);
-  D.groups = [...new Set(D.students.filter(s => s.active).map(s => s.group))].sort();
+  D.byName = {}; window.certBtn = window.certBtn || (() => ''); D.students.forEach(s => D.byName[s.name] = s);
+  D.groups = [...new Set(D.students.filter(s => s.active).flatMap(s => gl(s.group)))].sort();
   D.taskOf = {}; D.tasks.forEach(t => (D.taskOf[t.name] = D.taskOf[t.name] || {})[t.id] = t);
   const toMark = D.tasks.filter(t => t.kind === 'writing' && t.answer && !t.band).length +
     D.results.filter(r => (r.w1 || r.w2) && r.wb === '').length;
@@ -140,7 +142,12 @@ function render(){
   ({ today: vToday, marking: vMarking, students: vStudents, results: vResults, schedule: vSchedule, profile: vProfile })[VIEW]();
 }
 function dayOf(n){ return D.schedule[n - 1]; }
-function forGroup(t, g){ return !t.groups || t.groups.split(',').some(x => x.trim().toLowerCase() === String(g).trim().toLowerCase()); }
+/* a student can be in two groups: the group field then holds "IELTS 1, IELTS 3" */
+function gl(g){ return String(g || '').split(',').map(x => x.trim()).filter(Boolean); }
+function share(a, b){ const y = gl(b).map(x => x.toLowerCase()); return gl(a).some(x => y.includes(x.toLowerCase())); }
+function forGroup(t, g){ return !t.groups || share(t.groups, g); }
+function groupPick(id, cur){ const on = gl(cur).map(x => x.toLowerCase()); return `<span class="gpick" id="${id}" role="group" aria-label="Groups">${D.groups.map(g => `<label><input type="checkbox" value="${esc(g)}" ${on.includes(g.toLowerCase()) ? 'checked' : ''}> ${esc(g)}</label>`).join('')}<input class="gnew" placeholder="New group" aria-label="New group" style="width:120px"></span>`; }
+function groupVal(id){ const a = [...document.querySelectorAll('#' + id + ' input:checked')].map(x => x.value), n = gl(document.querySelector('#' + id + ' .gnew').value); return [...new Set(a.concat(n))].join(', '); }
 function isDone(s, t){
   const p = (D.taskOf[s.name] || {})[t.id];
   if(p && p.done) return p;
@@ -175,7 +182,7 @@ function fmt(s){ const d = new Date(s + 'T12:00:00'); return d.toLocaleDateStrin
 function vToday(){
   const n = STATE.day || Math.max(1, Math.min(25, D.today));
   const day = dayOf(n), g = STATE.group || D.groups[0] || '';
-  const studs = D.students.filter(s => s.active && s.group === g);
+  const studs = D.students.filter(s => s.active && share(s.group, g));
   const tasks = byTime(day.tasks.filter(t => forGroup(t, g) && real(t)));
   const full = studs.filter(s => tasks.every(t => isDone(s, t))).length;
   $('view').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between">
@@ -280,15 +287,14 @@ async function saveMockMark(row){
 function vStudents(){
   const today = Math.max(0, Math.min(D.today, 25));
   $('view').innerHTML = `<div class="card"><h2>Students (${D.students.filter(s => s.active).length} active)</h2>
-    <p class="sub">Click a student to open their profile. Students log in with their name and PIN.</p>
+    <p class="sub">Click a student to open their profile. There you can put them in two groups. Students log in with their name and PIN.</p>
     <div style="overflow-x:auto"><table class="g"><tr><th>Name</th><th>Group</th><th>PIN</th><th>Tasks done</th><th>Best L+R</th><th>Active</th></tr>
     ${D.students.map(s => { const all = D.schedule.filter(x => x.day <= today).flatMap(x => x.tasks.filter(t => forGroup(t, s.group) && real(t)));
       const best = Math.max(0, ...D.results.filter(r => r.name === s.name && r.lr !== '').map(r => Number(r.lr) || 0));
       return `<tr class="click" onclick="openProfile(${esc(JSON.stringify(s.name))})"><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td>${esc(s.pin)}</td>
       <td>${all.filter(t => isDone(s, t)).length} / ${all.length}</td><td>${best ? best.toFixed(1) : '–'}</td><td>${s.active ? 'yes' : '<span class="c n">no</span>'}</td></tr>`; }).join('')}</table></div></div>
     <div class="card"><h2>Add a student</h2><div class="row">
-      <input id="nsName" placeholder="First name Surname" style="min-width:220px"><input id="nsGroup" placeholder="Group, e.g. IELTS 1" list="grpList">
-      <datalist id="grpList">${D.groups.map(g => `<option>${esc(g)}</option>`).join('')}</datalist>
+      <input id="nsName" placeholder="First name Surname" style="min-width:220px">${groupPick('nsGroup', '')}
       <input id="nsPin" placeholder="PIN" style="width:110px"><button class="btn red" onclick="addStudent()">Add</button></div></div>
     ${(D.deleted || []).length ? `<div class="card"><h2>Deleted students (${D.deleted.length})</h2><p class="sub">They cannot log in and are not on any list. Restore brings back the student with all results and tasks.</p>
       <table class="g">${D.deleted.map(s => `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td><button class="btn light" onclick="restoreStudent(${s.row})">Restore</button></td></tr>`).join('')}</table></div>` : ''}`;
@@ -307,7 +313,7 @@ async function restoreStudent(row){
   await loadData(true); go('students'); toast(s.name + ' is back');
 }
 async function addStudent(){
-  const name = $('nsName').value.trim(), group = $('nsGroup').value.trim(), pin = $('nsPin').value.trim();
+  const name = $('nsName').value.trim(), group = groupVal('nsGroup'), pin = $('nsPin').value.trim();
   if(!name || !group || !pin) return toast('Name, group and PIN are needed');
   const r = await call('student', { name, group, pin }); if(!r.ok) return toast(r.msg || 'Not saved');
   toast('Added'); loadData(true);
@@ -319,13 +325,13 @@ function vProfile(){
   const days = D.schedule.filter(x => x.day <= Math.min(D.today, 25));
   $('view').innerHTML = `<button class="btn light" onclick="go('students')">&larr; Students</button>
     <div class="card" style="margin-top:10px"><h2>${esc(s.name)}</h2><p class="sub">${esc(s.group)} · PIN ${esc(s.pin)} · ${s.active ? 'active' : 'not active'}</p>
-      <div class="row"><label>Group <input id="pg" value="${esc(s.group)}" list="grpList2"></label><datalist id="grpList2">${D.groups.map(g => `<option>${esc(g)}</option>`).join('')}</datalist>
+      <div class="row"><span>Groups</span> ${groupPick('pg', s.group)}
       <label>PIN <input id="pp" value="${esc(s.pin)}" style="width:100px"></label>
       <label><input type="checkbox" id="pa" ${s.active ? 'checked' : ''}> Active</label>
       <button class="btn dark" onclick="saveStudent(${s.row})">Save changes</button><button class="btn light" style="color:#b3121d" onclick="deleteStudent(${s.row})">Delete student</button></div></div>
-    <div class="card"><h2>Mock results</h2>${res.length ? `<div style="overflow-x:auto"><table class="g"><tr><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Wrong (L / R)</th></tr>
+    <div class="card"><h2>Mock results</h2>${res.length ? `<div style="overflow-x:auto"><table class="g"><tr><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Wrong (L / R)</th><th></th></tr>
       ${res.map(r => `<tr><td><b>${esc(r.mock)}</b><br><span class="muted">${esc(r.updated)} · ${esc(r.stage)}</span></td><td>${esc(r.lb || '–')} <span class="muted">${esc(r.l)}</span></td><td>${esc(r.rb || '–')} <span class="muted">${esc(r.r)}</span></td>
-        <td><b>${esc(r.lr || '–')}</b></td><td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.lw)} / ${esc(r.rw)}</td></tr>`).join('')}</table></div>
+        <td><b>${esc(r.lr || '–')}</b></td><td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.lw)} / ${esc(r.rw)}</td><td>${certBtn(r)}</td></tr>`).join('')}</table></div>
       ${res.filter(r => r.w1 || r.w2).map(r => markMockHTML(r)).join('')}` : '<p class="muted">No mock results yet.</p>'}</div>
     <div class="card"><h2>Holiday tasks</h2>${days.length ? `<table class="g"><tr><th>Day</th><th>Task</th><th>Result</th><th>When</th></tr>
       ${days.flatMap(x => byTime(x.tasks.filter(t => forGroup(t, s.group) && real(t))).map(t => { const p = (D.taskOf[s.name] || {})[t.id];
@@ -333,8 +339,9 @@ function vProfile(){
       ${D.tasks.filter(t => t.name === s.name && t.kind === 'writing' && t.answer).map(t => markTaskHTML(t, false)).join('')}</div>`;
 }
 async function saveStudent(row){
+  if(!groupVal('pg')) return toast('Choose at least one group');
   const s = D.students.find(x => x.row === row);
-  const r = await call('student', { row, name: s.name, group: $('pg').value.trim(), pin: $('pp').value.trim(), active: $('pa').checked });
+  const r = await call('student', { row, name: s.name, group: groupVal('pg'), pin: $('pp').value.trim(), active: $('pa').checked });
   if(!r.ok) return toast(r.msg || 'Not saved'); toast('Saved'); await loadData(true); openProfile(s.name);
 }
 
@@ -342,16 +349,20 @@ async function saveStudent(row){
 function vResults(){
   const order = (window.btMockOrder || (x => x.sort()))([...new Set(D.results.map(r => r.mock).filter(Boolean))]);
   const m = STATE.mock !== undefined ? STATE.mock : (order[order.length - 1] || ''), g = STATE.group || '';
-  const rows = D.results.filter(r => (!m || r.mock === m) && (!g || r.group === g)).sort((a, b) => (Number(b.lr) || 0) - (Number(a.lr) || 0));
+  const rows = D.results.filter(r => (!m || r.mock === m) && (!g || share((D.byName[r.name] || r).group, g))).sort((a, b) => (Number(b.lr) || 0) - (Number(a.lr) || 0));
   $('view').innerHTML = `<div class="card"><h2>Mock results</h2><div class="row" style="margin-bottom:10px">
     <select onchange="STATE.mock=this.value;render()"><option value="">All mocks</option>${order.map(x => `<option ${x === m ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
     <select onchange="STATE.group=this.value;render()"><option value="">All groups</option>${D.groups.map(x => `<option ${x === g ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
     <span class="muted">${rows.length} attempts</span></div>
-    <div style="overflow-x:auto"><table class="g"><tr><th>Student</th><th>Group</th><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Stage</th></tr>
-    ${rows.map(r => `<tr class="click" onclick="openProfile(${esc(JSON.stringify(r.name))})"><td><b>${esc(r.name)}</b></td><td>${esc(r.group)}</td><td>${esc(r.mock)}</td>
+    ${m && rows.length ? `<div class="row" style="margin-bottom:6px"><button class="btn dark" onclick="rankPDF()">Ranking (PDF)</button><button class="btn dark" onclick="rankPNG()">Ranking (picture)</button>${btHasCert(m) ? '<button class="btn dark" onclick="certAll()">All certificates (PDF)</button>' : ''}
+      <label><input type="checkbox" id="shortN" ${STATE.shortN ? 'checked' : ''} onchange="STATE.shortN=this.checked"> Short names in the ranking (Ali K.)</label></div><p class="muted" id="repMsg" role="status" style="margin:0 0 10px;font-size:14px">The ranking shows each student’s best finished attempt.</p>` : ''}
+    <div style="overflow-x:auto"><table class="g"><tr><th>Student</th><th>Group</th><th>Mock</th><th>Listening</th><th>Reading</th><th>L+R</th><th>Writing</th><th>Speaking</th><th>Overall</th><th>Stage</th><th></th></tr>
+    ${rows.map(r => `<tr class="click" onclick="openProfile(${esc(JSON.stringify(r.name))})"><td><b>${esc(r.name)}</b></td><td>${esc((D.byName[r.name] || r).group)}</td><td>${esc(r.mock)}</td>
       <td>${esc(r.lb || '–')} <span class="muted">${esc(r.l)}</span></td><td>${esc(r.rb || '–')} <span class="muted">${esc(r.r)}</span></td><td><b>${esc(r.lr || '–')}</b></td>
-      <td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.stage)}</td></tr>`).join('')}</table></div></div>`;
+      <td>${esc(r.wb || '–')}</td><td>${esc(r.sb || '–')}</td><td><b>${esc(r.ov || '–')}</b></td><td class="muted">${esc(r.stage)}</td><td>${certBtn(r)}</td></tr>`).join('')}</table></div></div>`;
 }
+
+const MOCK_PATH = window.BT_MOCK_PATH;
 
 /* ---------- Schedule editor ---------- */
 function vSchedule(){
@@ -474,7 +485,7 @@ async function addWriting(){
 function setWords(i, txt){
   E(i).data.words = txt.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ w: a[0], p: a[1] || '', uz: a[2] || '', ex: a[3] || '' }));
 }
-function setTest(i, m){ E(i).data.mock = m; const p = { 'Full Mock Test 06.11.2026':'/mock-06-11/', 'Full Mock Test 15.12.2026':'/mock-15-12/', 'Full Mock Test 16.10.2026':'/mock-16-10/', 'Full Mock Test 22.12.2026':'/mock-22-12/', 'Full Mock Test 29.12.2026':'/mock-29-12/', 'IELTS 1 Mock Test 29.12.2026':'/ielts-1-mock/', 'IELTS 3 Mock Test 29.12.2026':'/ielts-3-mock/' }[m]; if(p) E(i).link = p; if(m) E(i).title = 'Test: ' + m; render(); }
+function setTest(i, m){ E(i).data.mock = m; const p = MOCK_PATH[m]; if(p) E(i).link = p; if(m) E(i).title = 'Test: ' + m; render(); }
 function setTable(i, txt){ const L = txt.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a.join('')); E(i).data.table.cols = L[0] || []; E(i).data.table.rows = L.slice(1); }
 function addTask(){
   const k = $('newKind').value;
@@ -506,5 +517,6 @@ async function saveDay(){
 /* ---------- start ---------- */
 if(PASS){ $('loginBox').classList.add('hidden'); loadData(true).catch(() => $('loginBox').classList.remove('hidden')); }
 </script>
+<script src="/teacher/reports.js"></script>
 </body>
 </html>
