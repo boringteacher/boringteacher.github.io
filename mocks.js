@@ -6,7 +6,9 @@ window.BT_MOCKS = [
   'Full Mock Test 15.12.2026',
   'Full Mock Test 16.10.2026',
   'Full Mock Test 22.12.2026',
-  'Full Mock Test 29.12.2026'
+  'Full Mock Test 29.12.2026',
+  'IELTS 1 Mock Test 29.12.2026',
+  'IELTS 3 Mock Test 29.12.2026'
 ];
 window.btMockOrder = function (list) {
   var o = window.BT_MOCKS || [];
